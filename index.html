@@ -449,13 +449,77 @@ table.bilan td:last-child{white-space:nowrap;color:var(--muted)}
   .med9 .pgrid{--c:30px}
 }
 
+/* ── Bandeaux de chapitre ── */
+h2.chap{margin:96px 0 0;padding-top:14px;border-top:5px solid var(--ink);display:flex;flex-direction:column;gap:4px;font:600 clamp(1.55rem,3.2vw,2.15rem)/1.15 var(--serif);letter-spacing:-.01em}
+h2.chap .chap-k{font:600 15px/1.2 var(--sans);font-variant-caps:all-small-caps;letter-spacing:.14em;color:var(--blue)}
+h2.chap .chap-sep{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+h2.chap + p.mots + h2.part, h2.chap + h2.part{margin-top:30px}
+@media (min-width:1280px){ h2.chap{margin-left:calc(-1 * var(--gut));padding-left:var(--gut)} }
+.toc li.toc-ch a{display:block;padding:16px 8px 4px 12px;font:600 12px/1.3 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.toc li.toc-ch a[aria-current="true"]{color:var(--blue)}
+
+/* ── Complète le code ── */
+.box.code{--k:var(--ink-2);--kl:var(--ground-2)}
+.box.code > p{margin:0 0 8px}
+.cell{border:1px solid var(--rule);border-radius:3px;background:#f7f8fa;max-width:44rem;overflow:hidden}
+.cell-top{display:flex;align-items:center;gap:8px;padding:5px 10px;border-bottom:1px solid var(--rule-2);background:#eef1f4;font:12.5px/1.3 var(--sans);color:var(--muted)}
+.cell-top .run{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--faint);display:inline-flex;align-items:center;justify-content:center;color:var(--faint);flex:none}
+.cell-top .run::before{content:"";border-style:solid;border-width:4px 0 4px 7px;border-color:transparent transparent transparent currentColor;margin-left:2px}
+.cell-top .note{margin-left:auto;font-style:italic}
+.cell-code{padding:10px 12px;overflow-x:auto;font:14px/2 var(--mono);color:var(--ink);-webkit-overflow-scrolling:touch}
+.ln{display:flex;gap:2.5ch;white-space:pre;min-width:max-content}
+.ln .src{flex:0 0 var(--w)}
+.ln .cm{color:#5d7a5d}
+.ln .str{color:var(--carmine)}
+input.blank{font:inherit;line-height:1.45;width:var(--bw);min-width:4ch;padding:0 4px;margin:0 1px;border:1px solid var(--rule);border-bottom:2px solid var(--blue);border-radius:2px 2px 0 0;background:#fff;color:var(--blue-d);text-align:center;vertical-align:baseline}
+input.blank::placeholder{color:var(--faint)}
+input.blank:focus{outline:none;box-shadow:0 0 0 3px var(--blue-l)}
+input.blank.ok{border-color:var(--ok);background:var(--ok-l);color:var(--ok)}
+input.blank.ko{border-color:var(--err);background:var(--err-l);color:var(--err)}
+.code-act{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin:10px 0 0;font-family:var(--sans)}
+.code-msg{font:14.5px/1.4 var(--sans);color:var(--ink-2)}
+.code-msg.ok{color:var(--ok)} .code-msg.ko{color:var(--err)} .code-msg.warn{color:var(--warn)}
+ol.hints{list-style:none;padding:0!important;margin:8px 0 0;font:14.5px/1.45 var(--sans);max-width:41rem}
+ol.hints li{border-left:3px solid #c9a227;background:var(--warn-l);padding:5px 10px;margin:4px 0}
+ol.hints li b{font-weight:600;color:var(--warn)}
+@media (max-width:640px){
+  .cell-code{font-size:13.5px}
+  .ln{flex-direction:column;gap:0;min-width:0}
+  .ln .src{flex:none}
+  .ln .cm{order:-1;white-space:normal;font-size:12.5px;line-height:1.4;margin-top:4px}
+  .cell-top .note{display:none}
+}
+@media (pointer:coarse){ input.blank{font-size:16px;min-height:34px} .code-act button{min-height:40px} }
+
+/* ── QCM ── */
+.qcm{margin:4px 0 16px}
+.qcm .opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.qcm .opts button{font:15px/1.3 var(--sans);padding:9px 14px;min-height:42px;text-align:left;white-space:normal}
+.qcm .opts button:disabled{opacity:1;cursor:default}
+.qcm .opts button.pick{font-weight:600}
+.qcm .opts button.pick.good{background:var(--ok-l);border-color:var(--ok);color:var(--ok)}
+.qcm .opts button.pick.bad{background:var(--err-l);border-color:var(--err);color:var(--err)}
+.qcm .opts button.right:not(.pick){border-color:var(--ok);border-style:dashed;color:var(--ok)}
+.qcm.locked .opts button:not(.pick):not(.right){color:var(--faint)}
+.qfb{font:14.5px/1.45 var(--sans)!important;margin:8px 0 0!important}
+.qfb:empty{display:none}
+.qfb.good{color:var(--ok)} .qfb.bad{color:var(--err)}
+.qfb b{font-weight:600}
+.lock-note{font:13px var(--sans);color:var(--muted);margin:2px 0 12px!important}
+
+/* ── Mots clés ── */
+p.mots{font:15px/1.5 var(--sans);color:var(--ink-2);margin:-8px 0 18px;max-width:44rem}
+p.mots .mk-t{font-weight:600;color:var(--blue);margin-right:6px}
+p.mots b{font-weight:600;color:var(--ink)}
+p.mots .dot{color:var(--faint);padding:0 4px}
+
 </style>
 </head>
 <body>
 <header class="top">
   <div class="bar">
     <a class="brand" href="#top"><span class="wedge" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><b>TP · Traitement d’images</b><span>MATI 1</span></a>
-    <span id="progress" title="Ateliers manipulés et questions remplies">Ateliers <b id="pgAct">0 / 7</b> · Réponses <b id="pgRep">0 / 12</b></span>
+    <span id="progress" title="Ateliers manipulés et questions remplies">Ateliers <b id="pgAct">0 / 7</b> · Réponses <b id="pgRep">0 / 21</b></span>
     <span class="chrono-wrap"><span class="chrono" id="chrono" aria-label="Temps restant">45:00</span><button id="chronoBtn" type="button" title="Chronomètre de 45 minutes"><span class="tri"></span>Démarrer</button></span>
     <span class="who"><span class="lbl">Connecté :</span><span id="whoName">non identifié</span><button type="button" class="linkish" data-action="identite">Modifier</button></span>
     <span class="send-head"><span id="sendHeadState"></span><button type="button" class="primary" data-action="envoyer">Envoyer mes réponses</button></span>
@@ -490,10 +554,12 @@ table.bilan td:last-child{white-space:nowrap;color:var(--muted)}
 <p class="toc-title">Sommaire</p>
 <ol>
 <li><a href="#top" data-short="Présentation"><span class="n">–</span><span class="t">Présentation</span><span></span><span class="time">avant de commencer</span></a></li>
+<li class="toc-ch"><a href="#ch3" data-short="Chapitre 3">Chapitre 3 · Filtrer une image</a></li>
 <li><a href="#a1" data-short="1. Le bruit" data-debut="0" data-fin="5"><span class="n">1</span><span class="t">Le bruit</span><span class="m" data-act="a1"></span><span class="time">0–5 min</span></a></li>
 <li><a href="#a2" data-short="2. La convolution" data-debut="5" data-fin="11"><span class="n">2</span><span class="t">La convolution</span><span class="m" data-act="a2"></span><span class="time">5–11 min</span></a></li>
 <li><a href="#a3" data-short="3. Lisser" data-debut="11" data-fin="20"><span class="n">3</span><span class="t">Lisser : moyenneur, gaussien, médian</span><span class="m" data-act="a3"></span><span class="time">11–20 min</span></a></li>
 <li><a href="#a4" data-short="4. Les fréquences" data-debut="20" data-fin="29"><span class="n">4</span><span class="t">Les fréquences (Fourier)</span><span class="m" data-act="a4"></span><span class="time">20–29 min</span></a></li>
+<li class="toc-ch"><a href="#ch4" data-short="Chapitre 4">Chapitre 4 · Détecter les contours</a></li>
 <li><a href="#a5" data-short="5. Contours en 1D" data-debut="29" data-fin="33"><span class="n">5</span><span class="t">Contours en 1D</span><span class="m" data-act="a5"></span><span class="time">29–33 min</span></a></li>
 <li><a href="#a6" data-short="6. Le gradient" data-debut="33" data-fin="40"><span class="n">6</span><span class="t">Le gradient : Roberts, Prewitt, Sobel</span><span class="m" data-act="a6"></span><span class="time">33–40 min</span></a></li>
 <li><a href="#a7" data-short="7. Laplacien et Canny" data-debut="40" data-fin="45"><span class="n">7</span><span class="t">Laplacien et Canny</span><span class="m" data-act="a7"></span><span class="time">40–45 min</span></a></li>
@@ -537,6 +603,9 @@ table.bilan td:last-child{white-space:nowrap;color:var(--muted)}
 </ul>
 </div>
 
+<!-- ═════════════ CHAPITRE 3 ═════════════ -->
+<h2 class="chap" id="ch3"><span class="chap-k">Chapitre 3</span><span class="chap-sep"> — </span><span class="chap-t">Filtrer une image : bruit, convolution, Fourier</span></h2>
+
 <!-- ═════════════ ATELIER 1 ═════════════ -->
 <h2 class="part" id="a1"><span class="pnum">1</span><span class="ptitle">Le bruit</span><span class="ptime">0–5 min · mission 13</span></h2>
 <div class="box rappel">
@@ -576,11 +645,9 @@ table.bilan td:last-child{white-space:nowrap;color:var(--muted)}
 <p>Le bruit gaussien fait <b>trembler toute la courbe</b> autour du profil de référence. Le sel et poivre laisse la courbe intacte presque partout, mais ajoute des <b>pics isolés</b> qui touchent 0 ou 255.</p>
 </div>
 
-<div class="box quest">
-<div class="tag"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="0" y="0" width="4" height="4" fill="currentColor" fill-opacity="0.2"/><rect x="5" y="0" width="4" height="4" fill="currentColor" fill-opacity="1"/><rect x="10" y="0" width="4" height="4" fill="currentColor" fill-opacity="0.2"/><rect x="0" y="5" width="4" height="4" fill="currentColor" fill-opacity="1"/><rect x="5" y="5" width="4" height="4" fill="currentColor" fill-opacity="1"/><rect x="10" y="5" width="4" height="4" fill="currentColor" fill-opacity="1"/><rect x="0" y="10" width="4" height="4" fill="currentColor" fill-opacity="0.2"/><rect x="5" y="10" width="4" height="4" fill="currentColor" fill-opacity="1"/><rect x="10" y="10" width="4" height="4" fill="currentColor" fill-opacity="0.2"/></svg><span>Question 1</span></div>
-<p><span class="q-n">1.1</span>Sur le profil, quel bruit produit des valeurs extrêmes isolées ? Que fait l’autre bruit à la courbe ?</p>
-<textarea class="answer" data-q="q1_1" data-label="1.1 Bruit et profil" aria-label="Réponse 1.1"></textarea>
-</div>
+<div class="box code" data-code="a1"></div>
+
+<div class="box quest" data-quiz="a1"></div>
 
 <div class="box retenir">
 <div class="tag"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="0" y="0" width="4" height="4" fill="currentColor" fill-opacity="1"/><rect x="5" y="0" width="4" height="4" fill="currentColor" fill-opacity="1"/><rect x="10" y="0" width="4" height="4" fill="currentColor" fill-opacity="1"/><rect x="0" y="5" width="4" height="4" fill="currentColor" fill-opacity="1"/><rect x="5" y="5" width="4" height="4" fill="currentColor" fill-opacity="1"/><rect x="10" y="5" width="4" height="4" fill="currentColor" fill-opacity="1"/><rect x="0" y="10" width="4" height="4" fill="currentColor" fill-opacity="1"/><rect x="5" y="10" width="4" height="4" fill="currentColor" fill-opacity="1"/><rect x="10" y="10" width="4" height="4" fill="currentColor" fill-opacity="1"/></svg><span>À retenir</span></div>
@@ -629,13 +696,9 @@ table.bilan td:last-child{white-space:nowrap;color:var(--muted)}
 <p>Avec le <b>moyenneur</b> ou le <b>gaussien</b> (somme = 1), une zone uniforme garde sa valeur et le pixel isolé 250 est étalé. Avec le <b>Laplacien</b> ou <b>Sobel x</b> (somme = 0), une zone uniforme donne 0 : seuls les changements restent.</p>
 </div>
 
-<div class="box quest">
-<div class="tag"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="0" y="0" width="4" height="4" fill="currentColor" fill-opacity="0.2"/><rect x="5" y="0" width="4" height="4" fill="currentColor" fill-opacity="1"/><rect x="10" y="0" width="4" height="4" fill="currentColor" fill-opacity="0.2"/><rect x="0" y="5" width="4" height="4" fill="currentColor" fill-opacity="1"/><rect x="5" y="5" width="4" height="4" fill="currentColor" fill-opacity="1"/><rect x="10" y="5" width="4" height="4" fill="currentColor" fill-opacity="1"/><rect x="0" y="10" width="4" height="4" fill="currentColor" fill-opacity="0.2"/><rect x="5" y="10" width="4" height="4" fill="currentColor" fill-opacity="1"/><rect x="10" y="10" width="4" height="4" fill="currentColor" fill-opacity="0.2"/></svg><span>Question 2</span></div>
-<p><span class="q-n">2.1</span>Choisissez le masque gaussien et le pixel au centre de la grille (ligne 4, colonne 4). Faites le calcul à la main, puis vérifiez en cliquant. Écrivez le calcul et le résultat.</p>
-<textarea class="answer" data-q="q2_1" data-label="2.1 Calcul à la main" aria-label="Réponse 2.1"></textarea>
-<p><span class="q-n">2.2</span>Le Laplacien a une somme de coefficients égale à 0. Que donne-t-il sur une zone uniforme ? Pourquoi les pixels du bord demandent-ils un choix particulier ?</p>
-<textarea class="answer" data-q="q2_2" data-label="2.2 Somme du masque et bords" aria-label="Réponse 2.2"></textarea>
-</div>
+<div class="box code" data-code="a2"></div>
+
+<div class="box quest" data-quiz="a2"></div>
 
 <div class="box retenir">
 <div class="tag"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="0" y="0" width="4" height="4" fill="currentColor" fill-opacity="1"/><rect x="5" y="0" width="4" height="4" fill="currentColor" fill-opacity="1"/><rect x="10" y="0" width="4" height="4" fill="currentColor" fill-opacity="1"/><rect x="0" y="5" width="4" height="4" fill="currentColor" fill-opacity="1"/><rect x="5" y="5" width="4" height="4" fill="currentColor" fill-opacity="1"/><rect x="10" y="5" width="4" height="4" fill="currentColor" fill-opacity="1"/><rect x="0" y="10" width="4" height="4" fill="currentColor" fill-opacity="1"/><rect x="5" y="10" width="4" height="4" fill="currentColor" fill-opacity="1"/><rect x="10" y="10" width="4" height="4" fill="currentColor" fill-opacity="1"/></svg><span>À retenir</span></div>
@@ -691,13 +754,9 @@ table.bilan td:last-child{white-space:nowrap;color:var(--muted)}
 <p>Sur le <b>sel et poivre</b>, la moyenne étale chaque point noir ou blanc en tache grise ; la médiane les écarte, car 0 et 255 partent aux extrémités du tri. Quand la taille augmente, le bruit baisse mais les <b>contours deviennent flous</b> (regardez avec la loupe).</p>
 </div>
 
-<div class="box quest">
-<div class="tag"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="0" y="0" width="4" height="4" fill="currentColor" fill-opacity="0.2"/><rect x="5" y="0" width="4" height="4" fill="currentColor" fill-opacity="1"/><rect x="10" y="0" width="4" height="4" fill="currentColor" fill-opacity="0.2"/><rect x="0" y="5" width="4" height="4" fill="currentColor" fill-opacity="1"/><rect x="5" y="5" width="4" height="4" fill="currentColor" fill-opacity="1"/><rect x="10" y="5" width="4" height="4" fill="currentColor" fill-opacity="1"/><rect x="0" y="10" width="4" height="4" fill="currentColor" fill-opacity="0.2"/><rect x="5" y="10" width="4" height="4" fill="currentColor" fill-opacity="1"/><rect x="10" y="10" width="4" height="4" fill="currentColor" fill-opacity="0.2"/></svg><span>Question 3</span></div>
-<p><span class="q-n">3.1</span>Sel et poivre, taille 3 : notez la MAE du moyenneur, du gaussien et du médian. Lequel gagne, et pourquoi ?</p>
-<textarea class="answer" data-q="q3_1" data-label="3.1 Sel et poivre : MAE" aria-label="Réponse 3.1"></textarea>
-<p><span class="q-n">3.2</span>Passez de 3 à 11 avec le moyenneur : que deviennent le bruit et les contours ? Avec le bruit gaussien, le meilleur filtre est-il le même ?</p>
-<textarea class="answer" data-q="q3_2" data-label="3.2 Taille du masque" aria-label="Réponse 3.2"></textarea>
-</div>
+<div class="box code" data-code="a3"></div>
+
+<div class="box quest" data-quiz="a3"></div>
 
 <div class="box retenir">
 <div class="tag"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="0" y="0" width="4" height="4" fill="currentColor" fill-opacity="1"/><rect x="5" y="0" width="4" height="4" fill="currentColor" fill-opacity="1"/><rect x="10" y="0" width="4" height="4" fill="currentColor" fill-opacity="1"/><rect x="0" y="5" width="4" height="4" fill="currentColor" fill-opacity="1"/><rect x="5" y="5" width="4" height="4" fill="currentColor" fill-opacity="1"/><rect x="10" y="5" width="4" height="4" fill="currentColor" fill-opacity="1"/><rect x="0" y="10" width="4" height="4" fill="currentColor" fill-opacity="1"/><rect x="5" y="10" width="4" height="4" fill="currentColor" fill-opacity="1"/><rect x="10" y="10" width="4" height="4" fill="currentColor" fill-opacity="1"/></svg><span>À retenir</span></div>
@@ -745,18 +804,17 @@ table.bilan td:last-child{white-space:nowrap;color:var(--muted)}
 <p>Passe-bas <b>idéal</b> avec un petit rayon : des <b>anneaux</b> (oscillations) apparaissent autour des contours. Avec <b>Butterworth</b> au même rayon, le flou est plus doux, sans anneaux ; plus <i>n</i> est grand, plus on se rapproche de l’idéal. Le <b>passe-haut</b> efface les zones uniformes et ne garde que les contours.</p>
 </div>
 
-<div class="box quest">
-<div class="tag"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="0" y="0" width="4" height="4" fill="currentColor" fill-opacity="0.2"/><rect x="5" y="0" width="4" height="4" fill="currentColor" fill-opacity="1"/><rect x="10" y="0" width="4" height="4" fill="currentColor" fill-opacity="0.2"/><rect x="0" y="5" width="4" height="4" fill="currentColor" fill-opacity="1"/><rect x="5" y="5" width="4" height="4" fill="currentColor" fill-opacity="1"/><rect x="10" y="5" width="4" height="4" fill="currentColor" fill-opacity="1"/><rect x="0" y="10" width="4" height="4" fill="currentColor" fill-opacity="0.2"/><rect x="5" y="10" width="4" height="4" fill="currentColor" fill-opacity="1"/><rect x="10" y="10" width="4" height="4" fill="currentColor" fill-opacity="0.2"/></svg><span>Question 4</span></div>
-<p><span class="q-n">4.1</span>Passe-bas, <i>D</i><sub>0</sub> = 20 : comparez l’idéal et Butterworth (<i>n</i> = 2). Que voyez-vous autour des contours ?</p>
-<textarea class="answer" data-q="q4_1" data-label="4.1 Idéal ou Butterworth" aria-label="Réponse 4.1"></textarea>
-<p><span class="q-n">4.2</span>Passe-haut : que reste-t-il de l’image ? Où se trouvent les basses fréquences sur le spectre, et à quoi correspondent-elles ?</p>
-<textarea class="answer" data-q="q4_2" data-label="4.2 Passe-haut et spectre" aria-label="Réponse 4.2"></textarea>
-</div>
+<div class="box code" data-code="a4"></div>
+
+<div class="box quest" data-quiz="a4"></div>
 
 <div class="box retenir">
 <div class="tag"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="0" y="0" width="4" height="4" fill="currentColor" fill-opacity="1"/><rect x="5" y="0" width="4" height="4" fill="currentColor" fill-opacity="1"/><rect x="10" y="0" width="4" height="4" fill="currentColor" fill-opacity="1"/><rect x="0" y="5" width="4" height="4" fill="currentColor" fill-opacity="1"/><rect x="5" y="5" width="4" height="4" fill="currentColor" fill-opacity="1"/><rect x="10" y="5" width="4" height="4" fill="currentColor" fill-opacity="1"/><rect x="0" y="10" width="4" height="4" fill="currentColor" fill-opacity="1"/><rect x="5" y="10" width="4" height="4" fill="currentColor" fill-opacity="1"/><rect x="10" y="10" width="4" height="4" fill="currentColor" fill-opacity="1"/></svg><span>À retenir</span></div>
 <p class="big">Le centre du spectre, c’est l’allure générale ; le bord, ce sont les détails. Une coupure trop nette fait des anneaux.</p>
 </div>
+
+<!-- ═════════════ CHAPITRE 4 ═════════════ -->
+<h2 class="chap" id="ch4"><span class="chap-k">Chapitre 4</span><span class="chap-sep"> — </span><span class="chap-t">Détecter les contours</span></h2>
 
 <!-- ═════════════ ATELIER 5 ═════════════ -->
 <h2 class="part" id="a5"><span class="pnum">5</span><span class="ptitle">Contours en 1D</span><span class="ptime">29–33 min · missions 24 et 25</span></h2>
@@ -792,11 +850,9 @@ table.bilan td:last-child{white-space:nowrap;color:var(--muted)}
 <p>Sans bruit, un seuil bien choisi donne exactement le contour attendu. Avec un peu de bruit, la dérivée s’agite partout et des <b>fausses détections</b> apparaissent. Monter le seuil ou lisser d’abord les élimine, mais la rampe, plus douce, peut disparaître.</p>
 </div>
 
-<div class="box quest">
-<div class="tag"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="0" y="0" width="4" height="4" fill="currentColor" fill-opacity="0.2"/><rect x="5" y="0" width="4" height="4" fill="currentColor" fill-opacity="1"/><rect x="10" y="0" width="4" height="4" fill="currentColor" fill-opacity="0.2"/><rect x="0" y="5" width="4" height="4" fill="currentColor" fill-opacity="1"/><rect x="5" y="5" width="4" height="4" fill="currentColor" fill-opacity="1"/><rect x="10" y="5" width="4" height="4" fill="currentColor" fill-opacity="1"/><rect x="0" y="10" width="4" height="4" fill="currentColor" fill-opacity="0.2"/><rect x="5" y="10" width="4" height="4" fill="currentColor" fill-opacity="1"/><rect x="10" y="10" width="4" height="4" fill="currentColor" fill-opacity="0.2"/></svg><span>Question 5</span></div>
-<p><span class="q-n">5.1</span>Profil « marche » avec un bruit de 8 : combien de groupes de points sont détectés au seuil 20 ? Quel réglage supprime les fausses détections sans perdre le vrai contour ?</p>
-<textarea class="answer" data-q="q5_1" data-label="5.1 Bruit et seuil 1D" aria-label="Réponse 5.1"></textarea>
-</div>
+<div class="box code" data-code="a5"></div>
+
+<div class="box quest" data-quiz="a5"></div>
 
 <div class="box retenir">
 <div class="tag"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="0" y="0" width="4" height="4" fill="currentColor" fill-opacity="1"/><rect x="5" y="0" width="4" height="4" fill="currentColor" fill-opacity="1"/><rect x="10" y="0" width="4" height="4" fill="currentColor" fill-opacity="1"/><rect x="0" y="5" width="4" height="4" fill="currentColor" fill-opacity="1"/><rect x="5" y="5" width="4" height="4" fill="currentColor" fill-opacity="1"/><rect x="10" y="5" width="4" height="4" fill="currentColor" fill-opacity="1"/><rect x="0" y="10" width="4" height="4" fill="currentColor" fill-opacity="1"/><rect x="5" y="10" width="4" height="4" fill="currentColor" fill-opacity="1"/><rect x="10" y="10" width="4" height="4" fill="currentColor" fill-opacity="1"/></svg><span>À retenir</span></div>
@@ -843,13 +899,9 @@ table.bilan td:last-child{white-space:nowrap;color:var(--muted)}
 <p>Sur un bord vertical, |<i>g<sub>x</sub></i>| est grand et <i>g<sub>y</sub></i> ≈ 0 ; c’est l’inverse sur un bord horizontal. Avec du bruit, Roberts (2×2, sans lissage) allume beaucoup de points isolés ; Sobel, qui lisse en même temps, donne des contours plus propres. Attention : les trois opérateurs n’ont pas la même échelle, comparez aussi le nombre de pixels retenus.</p>
 </div>
 
-<div class="box quest">
-<div class="tag"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="0" y="0" width="4" height="4" fill="currentColor" fill-opacity="0.2"/><rect x="5" y="0" width="4" height="4" fill="currentColor" fill-opacity="1"/><rect x="10" y="0" width="4" height="4" fill="currentColor" fill-opacity="0.2"/><rect x="0" y="5" width="4" height="4" fill="currentColor" fill-opacity="1"/><rect x="5" y="5" width="4" height="4" fill="currentColor" fill-opacity="1"/><rect x="10" y="5" width="4" height="4" fill="currentColor" fill-opacity="1"/><rect x="0" y="10" width="4" height="4" fill="currentColor" fill-opacity="0.2"/><rect x="5" y="10" width="4" height="4" fill="currentColor" fill-opacity="1"/><rect x="10" y="10" width="4" height="4" fill="currentColor" fill-opacity="0.2"/></svg><span>Question 6</span></div>
-<p><span class="q-n">6.1</span>Cliquez sur un contour vertical, puis sur un contour horizontal. Quelle composante, <i>g<sub>x</sub></i> ou <i>g<sub>y</sub></i>, domine dans chaque cas ? Notez les valeurs.</p>
-<textarea class="answer" data-q="q6_1" data-label="6.1 gx ou gy" aria-label="Réponse 6.1"></textarea>
-<p><span class="q-n">6.2</span>Bruit activé : comparez Roberts et Sobel. Lequel donne le plus de faux contours ? Pourquoi ? Que se passe-t-il si le seuil est trop haut ?</p>
-<textarea class="answer" data-q="q6_2" data-label="6.2 Roberts ou Sobel, seuil" aria-label="Réponse 6.2"></textarea>
-</div>
+<div class="box code" data-code="a6"></div>
+
+<div class="box quest" data-quiz="a6"></div>
 
 <div class="box retenir">
 <div class="tag"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="0" y="0" width="4" height="4" fill="currentColor" fill-opacity="1"/><rect x="5" y="0" width="4" height="4" fill="currentColor" fill-opacity="1"/><rect x="10" y="0" width="4" height="4" fill="currentColor" fill-opacity="1"/><rect x="0" y="5" width="4" height="4" fill="currentColor" fill-opacity="1"/><rect x="5" y="5" width="4" height="4" fill="currentColor" fill-opacity="1"/><rect x="10" y="5" width="4" height="4" fill="currentColor" fill-opacity="1"/><rect x="0" y="10" width="4" height="4" fill="currentColor" fill-opacity="1"/><rect x="5" y="10" width="4" height="4" fill="currentColor" fill-opacity="1"/><rect x="10" y="10" width="4" height="4" fill="currentColor" fill-opacity="1"/></svg><span>À retenir</span></div>
@@ -902,13 +954,9 @@ table.bilan td:last-child{white-space:nowrap;color:var(--muted)}
 <p>Le Laplacien sans lissage fait ressortir surtout le bruit : une deuxième dérivée l’amplifie encore plus. Pour Canny, le <b>seuil haut</b> décide où les contours commencent ; le <b>seuil bas</b> permet de les prolonger (en bleu), sans garder les points isolés (en rouge).</p>
 </div>
 
-<div class="box quest">
-<div class="tag"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="0" y="0" width="4" height="4" fill="currentColor" fill-opacity="0.2"/><rect x="5" y="0" width="4" height="4" fill="currentColor" fill-opacity="1"/><rect x="10" y="0" width="4" height="4" fill="currentColor" fill-opacity="0.2"/><rect x="0" y="5" width="4" height="4" fill="currentColor" fill-opacity="1"/><rect x="5" y="5" width="4" height="4" fill="currentColor" fill-opacity="1"/><rect x="10" y="5" width="4" height="4" fill="currentColor" fill-opacity="1"/><rect x="0" y="10" width="4" height="4" fill="currentColor" fill-opacity="0.2"/><rect x="5" y="10" width="4" height="4" fill="currentColor" fill-opacity="1"/><rect x="10" y="10" width="4" height="4" fill="currentColor" fill-opacity="0.2"/></svg><span>Question 7</span></div>
-<p><span class="q-n">7.1</span>Pourquoi faut-il lisser l’image avant de calculer le Laplacien ?</p>
-<textarea class="answer" data-q="q7_1" data-label="7.1 Lisser avant le Laplacien" aria-label="Réponse 7.1"></textarea>
-<p><span class="q-n">7.2</span>Canny : montez le seuil haut, puis baissez le seuil bas. Quel est le rôle de chaque seuil ?</p>
-<textarea class="answer" data-q="q7_2" data-label="7.2 Seuils de Canny" aria-label="Réponse 7.2"></textarea>
-</div>
+<div class="box code" data-code="a7"></div>
+
+<div class="box quest" data-quiz="a7"></div>
 
 <div class="box retenir">
 <div class="tag"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="0" y="0" width="4" height="4" fill="currentColor" fill-opacity="1"/><rect x="5" y="0" width="4" height="4" fill="currentColor" fill-opacity="1"/><rect x="10" y="0" width="4" height="4" fill="currentColor" fill-opacity="1"/><rect x="0" y="5" width="4" height="4" fill="currentColor" fill-opacity="1"/><rect x="5" y="5" width="4" height="4" fill="currentColor" fill-opacity="1"/><rect x="10" y="5" width="4" height="4" fill="currentColor" fill-opacity="1"/><rect x="0" y="10" width="4" height="4" fill="currentColor" fill-opacity="1"/><rect x="5" y="10" width="4" height="4" fill="currentColor" fill-opacity="1"/><rect x="10" y="10" width="4" height="4" fill="currentColor" fill-opacity="1"/></svg><span>À retenir</span></div>
@@ -961,7 +1009,8 @@ table.bilan td:last-child{white-space:nowrap;color:var(--muted)}
 <h2 class="part plain" id="rendre"><span class="ptitle">Travail à rendre</span></h2>
 <ul class="checklist">
   <li id="ckAct"><span class="bx" aria-hidden="true"></span><span>Les 7 expériences ont été manipulées.<span class="det"></span></span></li>
-  <li id="ckRep"><span class="bx" aria-hidden="true"></span><span>Les 12 questions des ateliers ont une réponse (la synthèse est facultative).<span class="det"></span></span></li>
+  <li id="ckCode"><span class="bx" aria-hidden="true"></span><span>Les 7 blocs « Complète le code » sont remplis.<span class="det"></span></span></li>
+  <li id="ckRep"><span class="bx" aria-hidden="true"></span><span>Les 14 QCM et les 7 phrases ont une réponse (la synthèse est facultative).<span class="det"></span></span></li>
 </ul>
 <div class="sendpanel">
   <p class="ident"><span id="identLine"></span> <button type="button" class="linkish" data-action="identite">Modifier</button></p>
@@ -1932,6 +1981,222 @@ document.querySelectorAll('[data-action="identite"]').forEach(b => b.addEventLis
 afficherIdentite();
 if (!identite()) ouvrirGate();
 
+/* ═════════ Complète le code + QCM : données ═════════
+   code : lignes [code, commentaire] ; {0}, {1} = trous.
+   trous : ok = réponses acceptées (casse et espaces ignorés) ou fonction ; ind = 2 indices.
+   qcm : q = question, o = choix, c = indice du bon choix, e = explication courte. */
+const EXOS = {
+  a1: {
+    code: [["img = cv2.imread('photo.png', 0)", 'image en niveaux de gris'],
+           ['bruit = np.random.normal(0, 20, img.shape)', 'bruit gaussien : moyenne 0, σ = 20'],
+           ['bruitee = img + {0}', 'modèle du cours : f_b = f + b'],
+           ['bruitee[sel] = {1}', 'sel : points blancs']],
+    trous: [{ok: ['bruit', 'b'], ind: ['Regarde le modèle du cours : f_b(i,j) = f(i,j) + b(i,j).', 'On ajoute la variable créée à la ligne au-dessus.']},
+            {ok: ['255'], num: true, ind: ['Le sel, ce sont des points blancs.', 'Le blanc, c’est la plus grande valeur d’un pixel sur 8 bits.']}],
+    qcm: [{q: 'Quel bruit crée des pics isolés (0 ou 255) sur le profil ?', o: ['Gaussien', 'Sel et poivre'], c: 1,
+           e: 'Le sel et poivre met quelques pixels à 0 (noir) ou à 255 (blanc). Le gaussien fait trembler toute la courbe.'},
+          {q: 'Si σ augmente, le bruit est…', o: ['plus fort', 'plus faible'], c: 0,
+           e: 'σ (sigma) mesure la force du bruit. Plus σ est grand, plus la courbe tremble.'}],
+    phrase: 'Écris une phrase : quelle est la différence entre le bruit gaussien et le sel et poivre ?'
+  },
+  a2: {
+    code: [['k = np.ones((3, 3)) / {0}', 'moyenneur : 9 coefficients égaux'],
+           ['print(k.sum())', 'la somme du masque vaut 1'],
+           ['resultat = cv2.filter2D(img, -1, {1})', 'on applique le masque à l’image']],
+    trous: [{ok: ['9'], num: true, ind: ['Combien de cases dans un masque 3×3 ?', '3 × 3 = ?']},
+            {ok: ['k'], ind: ['Le masque a été créé à la première ligne.', 'C’est le nom de la variable du masque (une lettre).']}],
+    qcm: [{q: 'Un masque dont la somme vaut 1…', o: ['garde la luminosité', 'ne garde que les contours'], c: 0,
+           e: 'Avec une somme de 1, une zone unie garde sa valeur. C’est une somme de 0 qui ne garde que les contours.'},
+          {q: 'Tous les voisins valent 10 et le centre vaut 100. Avec le moyenneur 3×3, le résultat vaut…', o: ['10', '20', '100'], c: 1,
+           e: '(8 × 10 + 100) / 9 = 180 / 9 = 20.'}],
+    phrase: 'Écris une phrase : pourquoi les bords de l’image posent-ils problème ?'
+  },
+  a3: {
+    code: [["img = cv2.imread('bruitee.png', 0)", ''],
+           ['moyenne = cv2.blur(img, (3, {0}))', 'moyenneur avec un masque 3×3'],
+           ['mediane = cv2.{1}(img, 3)', 'filtre médian, taille 3']],
+    trous: [{ok: ['3'], num: true, ind: ['Le masque est carré.', 'Même taille dans les deux sens que le premier nombre.']},
+            {ok: ['medianBlur'], ind: ['En anglais, « médian » se dit median.', 'Comme blur, mais pour le médian : median…']}],
+    qcm: [{q: 'Quel filtre efface le mieux les points noirs et blancs ?', o: ['Moyenneur', 'Médian'], c: 1,
+           e: 'Le médian range les 9 valeurs et garde celle du milieu. Les 0 et 255 restent aux bouts : ils disparaissent.'},
+          {q: 'Avec un masque 11×11, l’image devient…', o: ['plus floue', 'plus nette'], c: 0,
+           e: 'Un grand masque mélange beaucoup de pixels. Le bruit baisse, mais les contours deviennent flous.'}],
+    phrase: 'Écris une phrase : pourquoi le médian ignore-t-il les valeurs 0 et 255 ?'
+  },
+  a4: {
+    code: [['F = np.fft.fft2(img)', 'transformée de Fourier 2D'],
+           ['F = np.fft.{0}(F)', 'on centre les basses fréquences'],
+           ['H = distance <= {1}', 'passe-bas idéal : on garde le disque de rayon R'],
+           ['resultat = np.real(np.fft.ifft2(np.fft.ifftshift(F * H)))', '']],
+    trous: [{ok: ['fftshift'], ind: ['« Décaler » se dit shift en anglais.', 'Le nom commence par fft et finit par shift.']},
+            {ok: ['R', 'rayon', 'D0'], ind: ['On garde les fréquences proches du centre.', 'La distance doit être inférieure au rayon du disque.']}],
+    qcm: [{q: 'Après fftshift, les basses fréquences sont…', o: ['au centre', 'dans les coins'], c: 0,
+           e: 'fftshift met les basses fréquences au centre du spectre. Les détails sont loin du centre.'},
+          {q: 'Le passe-bas idéal crée…', o: ['des anneaux autour des bords', 'aucun défaut'], c: 0,
+           e: 'Il coupe d’un coup, comme une marche. Cette coupure nette fait des anneaux autour des contours.'}],
+    phrase: 'Écris une phrase : pourquoi Butterworth donne-t-il moins d’anneaux ?'
+  },
+  a5: {
+    code: [['derivee = np.{0}(profil)', 'dérivée discrète : f(x+1) − f(x)'],
+           ['contours = np.abs(derivee) {1} seuil', 'on garde les fortes variations']],
+    trous: [{ok: ['diff'], ind: ['« Différence » en anglais, en abrégé.', '4 lettres : d… f…']},
+            {ok: ['>', '>='], ind: ['On garde les variations plus GRANDES que le seuil.', 'Le signe « plus grand que ».']}],
+    qcm: [{q: 'Un contour correspond à…', o: ['un pic de la dérivée', 'une valeur nulle du profil'], c: 0,
+           e: 'Sur un contour, l’intensité change vite. La dérivée fait donc un pic.'},
+          {q: 'Avec du bruit, un seuil trop bas donne…', o: ['de fausses détections', 'aucun contour'], c: 0,
+           e: 'Le bruit fait de petits pics partout. Un seuil bas les garde : ce sont de faux contours.'}],
+    phrase: 'Écris une phrase : quelle est la différence entre une marche et une rampe ?'
+  },
+  a6: {
+    code: [['gx = cv2.Sobel(img, cv2.CV_64F, 1, 0)', 'dérivée horizontale'],
+           ['gy = cv2.Sobel(img, cv2.CV_64F, {0})', 'dérivée verticale'],
+           ['norme = np.sqrt(gx**2 + {1})', 'norme du gradient']],
+    trous: [{ok: ['0, 1', '0,1'], ind: ['Pour gx on a écrit 1, 0. Pour gy on inverse.', 'Deux nombres : 0 puis 1.']},
+            {ok: ['gy**2', 'gy*gy', 'gy ** 2'], ind: ['La norme est √(gx² + gy²).', 'Même chose que gx**2, mais avec gy.']}],
+    qcm: [{q: 'Une frontière verticale donne une forte valeur de…', o: ['gx', 'gy'], c: 0,
+           e: 'Sur une frontière verticale, l’image change de gauche à droite. C’est gx (la dérivée horizontale) qui réagit.'},
+          {q: 'Si on augmente le seuil, on garde…', o: ['moins de pixels', 'plus de pixels'], c: 0,
+           e: 'On garde seulement les pixels au-dessus du seuil. Seuil plus haut : moins de pixels blancs.'}],
+    phrase: 'Écris une phrase : à quoi sert la direction du gradient ?'
+  },
+  a7: {
+    code: [['lisse = cv2.GaussianBlur(img, (5, 5), 0)', 'on lisse d’abord'],
+           ['lap = cv2.{0}(lisse, cv2.CV_64F)', 'deuxième dérivée'],
+           ['contours = cv2.Canny(lisse, 50, {1})', 'seuil bas, seuil haut']],
+    trous: [{ok: ['Laplacian'], ind: ['C’est le nom de l’opérateur du cours, en anglais.', 'Laplacien → Laplac…']},
+            {ok: v => /^\d+$/.test(v) && +v > 50 && +v <= 255, w: 5, num: true, ind: ['Le seuil haut doit être plus grand que le seuil bas.', 'Essaie 150.']}],
+    qcm: [{q: 'Pourquoi lisser avant le Laplacien ?', o: ['le Laplacien amplifie le bruit', 'pour éclaircir l’image'], c: 0,
+           e: 'Le Laplacien est une deuxième dérivée. Il grossit le bruit encore plus. On lisse d’abord pour enlever ce bruit.'},
+          {q: 'Dans Canny, un pixel faible est gardé s’il…', o: ['touche un pixel fort', 'est isolé'], c: 0,
+           e: 'C’est l’hystérésis : un pixel faible reste seulement s’il est relié à un pixel fort.'}],
+    phrase: 'Écris une phrase : quel est le rôle du seuil bas et du seuil haut ?'
+  }
+};
+
+/* Petite icône 3×3 des étiquettes de marge (même style que les autres encadrés) */
+function icone(motif){
+  let r = '';
+  for (let i = 0; i < 9; i++) r += '<rect x="' + (i % 3) * 5 + '" y="' + Math.floor(i / 3) * 5 + '" width="4" height="4" fill="currentColor" fill-opacity="' + (motif[i] === '1' ? '1' : '0.2') + '"/>';
+  return '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">' + r + '</svg>';
+}
+const echap = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const normRep = s => String(s == null ? '' : s).trim().toLowerCase().replace(/\s+/g, '');
+function trouJuste(t, v){
+  const n = normRep(v);
+  if (!n) return false;
+  return typeof t.ok === 'function' ? t.ok(n) : t.ok.some(a => normRep(a) === n);
+}
+function lireJSON(k, def){ try{ const v = JSON.parse(store.get(k) || 'null'); return v == null ? def : v; }catch(e){ return def; } }
+
+/* État du code : {v: [valeurs], h: [indices vus par trou]} */
+const etatCode = a => {
+  const n = EXOS[a].trous.length, e = lireJSON('code_' + a, {});
+  return {v: Array.from({length: n}, (_, i) => (e.v && e.v[i]) || ''), h: Array.from({length: n}, (_, i) => (e.h && +e.h[i]) || 0)};
+};
+const codeJustes = a => { const e = etatCode(a); return EXOS[a].trous.filter((t, i) => trouJuste(t, e.v[i])).length; };
+const codeIndices = a => etatCode(a).h.reduce((x, y) => x + y, 0);
+const codeRempli = a => etatCode(a).v.every(v => v.trim());
+const qcmChoix = (a, k) => { const v = store.get('qcm_' + a + '_' + k); return v === null || v === '' ? null : +v; };
+
+function construireCode(a, box){
+  const X = EXOS[a];
+  const larg = X.trous.map(t => t.w || Math.max(4, ...(Array.isArray(t.ok) ? t.ok.map(o => o.length + 2) : [5])));
+  const lignes = X.code.map(([c]) => c.replace(/\{(\d)\}/g, (m, k) => 'x'.repeat(larg[+k] + 1)).length);
+  const w = Math.max(...lignes);
+  const html = X.code.map(([c, cm]) => {
+    const src = c.split(/(\{\d\})/).map(part => {
+      const m = part.match(/^\{(\d)\}$/);
+      if (m){
+        const k = +m[1], t = X.trous[k];
+        return '<input class="blank" data-k="' + k + '" style="--bw:' + larg[k] + 'ch" placeholder="' + '①②③'[k] + '" aria-label="Trou ' + (k + 1) + '" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"' + (t.num ? ' inputmode="numeric"' : '') + '>';
+      }
+      return echap(part).replace(/'[^']*'/g, s => '<span class="str">' + s + '</span>');
+    }).join('');
+    return '<div class="ln"><span class="src">' + src + '</span>' + (cm ? '<span class="cm"># ' + echap(cm) + '</span>' : '') + '</div>';
+  }).join('');
+  box.innerHTML = '<div class="tag">' + icone('110101011') + '<span>Complète le code</span></div>' +
+    '<p>Tu ne lances pas ce code. Écris juste ce qui manque dans les cases ' + X.trous.map((_, k) => '①②③'[k]).join(' et ') + '.</p>' +
+    '<div class="cell"><div class="cell-top"><span class="run" aria-hidden="true"></span><span>Python · OpenCV / NumPy</span><span class="note">à compléter, pas à exécuter</span></div>' +
+    '<div class="cell-code" style="--w:' + w + 'ch">' + html + '</div></div>' +
+    '<div class="code-act"><button type="button" class="primary" data-k="verif">Vérifier</button><button type="button" data-k="ind">Indice</button><span class="code-msg" aria-live="polite"></span></div>' +
+    '<ol class="hints" aria-live="polite"></ol>';
+  const inputs = [...box.querySelectorAll('input.blank')].sort((p, q) => p.dataset.k - q.dataset.k);
+  const msg = box.querySelector('.code-msg'), ol = box.querySelector('ol.hints');
+  const st = etatCode(a);
+  inputs.forEach((inp, k) => { inp.value = st.v[k]; });
+  const sauver = () => { store.set('code_' + a, JSON.stringify(st)); majProgression(); };
+  const dire = (cls, t) => { msg.className = 'code-msg ' + cls; msg.textContent = t; };
+  const indices = () => {
+    ol.innerHTML = '';
+    X.trous.forEach((t, k) => { for (let j = 0; j < st.h[k]; j++){ const li = document.createElement('li'); li.innerHTML = '<b>Trou ' + '①②③'[k] + ' · indice ' + (j + 1) + ' :</b> ' + echap(t.ind[j]); ol.append(li); } });
+  };
+  inputs.forEach((inp, k) => inp.addEventListener('input', () => {
+    st.v[k] = inp.value; inp.classList.remove('ok', 'ko'); dire('', ''); sauver();
+  }));
+  box.querySelector('[data-k="verif"]').addEventListener('click', () => {
+    if (inputs.some(i => !i.value.trim())){
+      inputs.forEach(i => { if (!i.value.trim()) i.classList.add('ko'); });
+      dire('warn', 'Remplis les trous d’abord.'); return;
+    }
+    let n = 0;
+    inputs.forEach((inp, k) => { const j = trouJuste(X.trous[k], inp.value); inp.classList.toggle('ok', j); inp.classList.toggle('ko', !j); if (j) n++; });
+    const faux = inputs.length - n;
+    if (!faux) dire('ok', 'Juste ! Tout est bon.');
+    else dire('ko', n + ' / ' + inputs.length + ' juste' + (n > 1 ? 's' : '') + '. Corrige ' + (faux > 1 ? 'les cases rouges' : 'la case rouge') + '. Tu peux demander un indice.');
+  });
+  box.querySelector('[data-k="ind"]').addEventListener('click', () => {
+    const k = X.trous.findIndex((t, i) => !trouJuste(t, inputs[i].value) && st.h[i] < t.ind.length);
+    if (k < 0){
+      dire('', X.trous.every((t, i) => trouJuste(t, inputs[i].value)) ? 'Tout est déjà juste : pas besoin d’indice.' : 'Plus d’indice. Relis le rappel du cours, en haut de l’atelier.');
+      return;
+    }
+    st.h[k]++; sauver(); indices(); dire('', '');
+  });
+  indices();
+}
+
+function construireQuiz(a, box){
+  const X = EXOS[a], num = a.slice(1);
+  let html = '<div class="tag">' + icone('010111010') + '<span>Questions ' + num + '</span></div>' +
+    '<p class="lock-note">QCM : ta première réponse compte. Réfléchis avant de cliquer.</p>';
+  X.qcm.forEach((q, k) => {
+    html += '<div class="qcm" data-k="' + k + '"><p><span class="q-n">' + num + '.' + (k + 1) + '</span>' + echap(q.q) + '</p>' +
+      '<div class="opts" role="group" aria-label="Question ' + num + '.' + (k + 1) + '">' +
+      q.o.map((o, i) => '<button type="button" data-i="' + i + '">' + echap(o) + '</button>').join('') + '</div><p class="qfb" aria-live="polite"></p></div>';
+  });
+  html += '<p><span class="q-n">' + num + '.3</span>' + echap(X.phrase) + '</p>' +
+    '<textarea class="answer" data-q="' + a + '_ph" data-label="' + a.toUpperCase() + ' · Phrase" aria-label="Réponse ' + num + '.3"></textarea>';
+  box.innerHTML = html;
+  box.querySelectorAll('.qcm').forEach(el => {
+    const k = +el.dataset.k, q = X.qcm[k], bs = [...el.querySelectorAll('button')], fb = el.querySelector('.qfb');
+    const afficher = (i) => {
+      el.classList.add('locked');
+      bs.forEach((b, j) => { b.disabled = true; b.classList.toggle('pick', j === i); b.classList.toggle('good', j === i && i === q.c); b.classList.toggle('bad', j === i && i !== q.c); b.classList.toggle('right', j === q.c); b.setAttribute('aria-pressed', String(j === i)); });
+      fb.className = 'qfb ' + (i === q.c ? 'good' : 'bad');
+      fb.innerHTML = '<b>' + (i === q.c ? 'Juste !' : 'Pas tout à fait.') + '</b> ' + echap(q.e);
+    };
+    const deja = qcmChoix(a, k);
+    if (deja !== null && deja >= 0 && deja < q.o.length) afficher(deja);
+    bs.forEach((b, i) => b.addEventListener('click', () => {
+      if (qcmChoix(a, k) !== null) return;                     // réponse verrouillée
+      store.set('qcm_' + a + '_' + k, String(i)); afficher(i); majProgression();
+    }));
+  });
+}
+ACTS.forEach(a => {
+  const c = document.querySelector('[data-code="' + a + '"]'), q = document.querySelector('[data-quiz="' + a + '"]');
+  if (c) construireCode(a, c);
+  if (q) construireQuiz(a, q);
+});
+const qcmJuste = (a, k) => qcmChoix(a, k) === EXOS[a].qcm[k].c;
+function scoreAuto(){
+  let s = 0;
+  ACTS.forEach(a => { s += codeJustes(a); EXOS[a].qcm.forEach((_, k) => { if (qcmJuste(a, k)) s++; }); });
+  return s;
+}
+const SCORE_MAX = ACTS.reduce((s, a) => s + EXOS[a].trous.length + EXOS[a].qcm.length, 0);
+const qcmTexte = (a, k) => { const i = qcmChoix(a, k); return i === null ? '' : EXOS[a].qcm[k].o[i] + (i === EXOS[a].qcm[k].c ? ' ✓' : ' ✗'); };
+
 /* ═════════ Réponses : sauvegarde automatique ═════════ */
 const answers = [...document.querySelectorAll('textarea.answer')];
 const obligatoires = answers.filter(t => !t.dataset.opt);
@@ -1947,14 +2212,36 @@ answers.forEach(t => {
     majProgression();
   });
 });
+const NB_QCM = ACTS.reduce((s, a) => s + EXOS[a].qcm.length, 0);
 function majProgression(){
-  const nAct = ACTS.filter(actFaite).length, nRep = obligatoires.filter(t => t.value.trim()).length;
-  $('#pgAct').textContent = nAct + ' / 7'; $('#pgRep').textContent = nRep + ' / ' + obligatoires.length;
+  const nAct = ACTS.filter(actFaite).length;
+  const nQcm = ACTS.reduce((s, a) => s + EXOS[a].qcm.filter((_, k) => qcmChoix(a, k) !== null).length, 0);
+  const nPh = obligatoires.filter(t => t.value.trim()).length, nRep = nQcm + nPh, totRep = NB_QCM + obligatoires.length;
+  const nCode = ACTS.filter(codeRempli).length;
+  $('#pgAct').textContent = nAct + ' / 7'; $('#pgRep').textContent = nRep + ' / ' + totRep;
   $('#tocScore').textContent = nAct + ' / 7';
   document.querySelectorAll('.toc .m[data-act]').forEach(m => { const ok = actFaite(m.dataset.act); m.classList.toggle('ok', ok); m.title = ok ? 'Expérience manipulée' : 'Expérience pas encore manipulée'; });
   const ca = $('#ckAct'), cr = $('#ckRep');
   ca.classList.toggle('done', nAct === 7); ca.querySelector('.det').textContent = nAct + ' / 7 manipulées' + (nAct < 7 ? ' : il manque ' + ACTS.filter(a => !actFaite(a)).map(a => a.slice(1)).join(', ') + '.' : '.');
-  cr.classList.toggle('done', nRep === obligatoires.length); cr.querySelector('.det').textContent = nRep + ' / ' + obligatoires.length + ' remplies.';
+  cr.classList.toggle('done', nRep === totRep); cr.querySelector('.det').textContent = 'QCM : ' + nQcm + ' / ' + NB_QCM + ' · phrases : ' + nPh + ' / ' + obligatoires.length + '.';
+  const cc = $('#ckCode');
+  cc.classList.toggle('done', nCode === 7); cc.querySelector('.det').textContent = nCode + ' / 7 remplis' + (nCode < 7 ? ' : il manque l’atelier ' + ACTS.filter(a => !codeRempli(a)).map(a => a.slice(1)).join(', ') + '.' : '.');
+}
+
+/* ═════════ Lignes envoyées (une colonne par libellé dans le Google Sheet) ═════════ */
+function lignesReponses(){
+  const L = [];
+  ACTS.forEach(a => {
+    const A = a.toUpperCase(), X = EXOS[a];
+    L.push({id: a + '_code', label: A + ' · Code (x/' + X.trous.length + ')', reponse: codeJustes(a)});
+    L.push({id: a + '_ind', label: A + ' · Indices utilisés', reponse: codeIndices(a)});
+    X.qcm.forEach((_, k) => L.push({id: a + '_qcm' + (k + 1), label: A + ' · QCM ' + (k + 1), reponse: qcmTexte(a, k)}));
+    const t = document.querySelector('textarea[data-q="' + a + '_ph"]');
+    L.push({id: a + '_ph', label: A + ' · Phrase', reponse: t ? t.value : ''});
+  });
+  answers.filter(t => t.dataset.opt).forEach(t => L.push({id: t.dataset.q, label: t.dataset.label, reponse: t.value}));
+  L.push({id: 'score', label: 'Score auto (/' + SCORE_MAX + ')', reponse: scoreAuto()});
+  return L;
 }
 
 /* ═════════ Export .txt (secours) ═════════ */
@@ -1967,7 +2254,7 @@ function exporter(){
   let txt = 'TP final — Traitement d’images (MATI 1) : filtrer une image, trouver ses contours\n';
   txt += 'Étudiant : ' + (id ? id.prenom + ' ' + id.nom.toUpperCase() : '…') + '\nGroupe : ' + (id ? id.groupe : '…') + '\n';
   txt += 'Exporté le : ' + new Date().toLocaleString('fr-FR') + '\n' + '='.repeat(60) + '\n\n';
-  answers.forEach(t => { txt += '■ ' + t.dataset.label + '\n' + (t.value.trim() || '(pas de réponse)') + '\n\n'; });
+  lignesReponses().forEach(l => { const v = String(l.reponse).trim(); txt += '■ ' + l.label + '\n' + (v || '(pas de réponse)') + '\n\n'; });
   txt += '='.repeat(60) + '\nActivités explorées : ' + ACTS.filter(actFaite).length + ' / 7 (' + ACTS.map(a => 'atelier ' + a.slice(1) + (actFaite(a) ? ' oui' : ' non')).join(', ') + ')\n';
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([txt], {type: 'text/plain;charset=utf-8'}));
@@ -1982,10 +2269,10 @@ function payload(){
   const id = identite() || {}, detail = {};
   ACTS.forEach(a => detail[a] = actFaite(a));
   return {
-    tp: 'TP_Traitement_Images_MATI1', version: 1,
+    tp: 'TP_Traitement_Images_MATI1', version: 2,
     nom: id.nom || '', prenom: id.prenom || '', groupe: id.groupe || '',
     envoyeLe: new Date().toISOString(),
-    questions: answers.map(t => ({id: t.dataset.q, label: t.dataset.label, reponse: t.value})),
+    questions: lignesReponses(),
     activites: {explorees: ACTS.filter(actFaite).length, total: ACTS.length, detail}
   };
 }
