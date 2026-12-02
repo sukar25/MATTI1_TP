@@ -1,0 +1,2140 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TP — Techniques multimédia : compresser, numériser, mesurer · MATI 1</title>
+<link rel="icon" href="data:,">
+<meta name="description" content="Travaux pratiques interactifs de techniques multimédia : RLE, Huffman, JPEG et PNG, son, échantillonnage, quantification, débit, vidéo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@300;400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
+<script>
+/* Adresse de l'application Web Google Apps Script (voir README.md). Vide : les réponses sont téléchargées en .txt. */
+const URL_COLLECTE = 'https://script.google.com/macros/s/AKfycbw0tW2KPZIVvP-aJTUO4h_hwYwxUNO8gKH7DnbXQbTgKcLXb2spQES2T25tl6xsfw55RQ/exec';
+</script>
+<style>
+/* ───────────────────────── Jetons ───────────────────────── */
+:root{
+  --paper:#ffffff; --ground:#f2f4f6; --ground-2:#e8ecf0;
+  --ink:#17212e; --ink-2:#3a4656; --muted:#5e6a79; --faint:#8a94a1;
+  --rule:#d5dbe2; --rule-2:#e6eaee;
+  --blue:#1d4f91; --blue-l:#e3ebf5; --blue-d:#163d71;
+  --green:#2c6a4a; --green-l:#e1eee6;
+  --carmine:#a3243b; --carmine-l:#f6e3e6;
+  --ok:#22774a; --ok-l:#e2f1e8; --err:#b3261e; --err-l:#f8e2e0; --warn:#8a5a00; --warn-l:#fbf0d9;
+  --r-red:#c8312c; --r-green:#2f8f4e; --r-blue:#2459b3;
+  --serif:"Source Serif 4","Source Serif Pro",Charter,"Bitstream Charter","Iowan Old Style",Cambria,Georgia,serif;
+  --sans:"IBM Plex Sans Condensed","Roboto Condensed","Arial Narrow",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  --gut:0px;            /* colonne de marge (labels), active sur grand écran */
+  --head-h:56px;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-padding-top:calc(var(--head-h) + 16px);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.62 var(--serif);font-optical-sizing:auto}
+::selection{background:#cfe0f5}
+a{color:var(--blue);text-underline-offset:2px}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+b,strong{font-weight:650}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+html{scroll-behavior:smooth}
+
+/* ───────────────────────── En-tête ───────────────────────── */
+header.top{position:sticky;top:0;z-index:30;background:var(--paper);border-bottom:1px solid var(--rule)}
+.bar{max-width:1320px;margin:0 auto;padding:8px 20px;display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap;min-height:var(--head-h);font-family:var(--sans);font-size:15px}
+.brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--ink);text-decoration:none}
+.brand b{font-weight:600;font-size:16px}
+.brand span{color:var(--muted)}
+.rgb3{display:inline-grid;grid-template-rows:repeat(3,3px);gap:2px;width:22px}
+.rgb3 i{display:block}
+.rgb3 i:nth-child(1){background:var(--r-red)} .rgb3 i:nth-child(2){background:var(--r-green)} .rgb3 i:nth-child(3){background:var(--r-blue)}
+#status{flex:1 1 0;min-width:120px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted);display:flex;align-items:center;gap:8px;font-size:14px}
+#status{display:block}
+#status::before{content:"";display:inline-block;vertical-align:1px;margin-right:8px;width:8px;height:8px;border-radius:50%;background:var(--faint);flex:none}
+#status.loading::before{background:#c9a227}
+#status.ready::before{background:var(--ok)} #status.ready{color:var(--ok)}
+#status.bad::before{background:var(--err)} #status.bad{color:var(--err)}
+.chrono-wrap{display:flex;align-items:center;gap:8px}
+.chrono{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:15px;font-weight:500;min-width:3.4em}
+.who{display:flex;align-items:center;gap:6px;color:var(--ink-2);font-size:14px;white-space:nowrap}
+.who .lbl{color:var(--muted)}
+.who button.linkish{font-size:14px}
+.send-head{display:flex;align-items:center;gap:8px}
+#sendHeadState:empty{display:none}
+#sendHeadState{font-size:13px;color:var(--muted);white-space:nowrap}
+#sendHeadState.ok{color:var(--ok)} #sendHeadState.err{color:var(--err)} #sendHeadState.fallback{color:var(--warn)}
+
+/* ───────────────────────── Boutons ───────────────────────── */
+button,.btn{font:500 14px/1.2 var(--sans);border:1px solid var(--rule);background:var(--paper);color:var(--ink);border-radius:3px;padding:7px 12px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+button:hover,.btn:hover{border-color:var(--ink-2)}
+button.primary,.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+button.primary:hover,.btn.primary:hover{background:var(--blue-d);border-color:var(--blue-d)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.linkish{border:0;background:none;padding:0;color:var(--blue);text-decoration:underline;text-underline-offset:2px;font-weight:400}
+.tri::before{content:"";display:inline-block;border-style:solid;border-width:5px 0 5px 8px;border-color:transparent transparent transparent currentColor}
+.tri-l::before{content:"";display:inline-block;border-style:solid;border-width:5px 8px 5px 0;border-color:transparent currentColor transparent transparent}
+
+/* ───────────────────────── Avis (envoi) ───────────────────────── */
+#notice{position:fixed;left:50%;top:calc(var(--head-h) + 10px);transform:translateX(-50%);z-index:40;max-width:min(640px,calc(100vw - 24px));
+  background:var(--paper);border:1px solid var(--rule);border-left:4px solid var(--blue);padding:12px 40px 12px 16px;font:15px/1.45 var(--sans);box-shadow:0 6px 24px rgba(23,33,46,.14);display:none}
+#notice.show{display:block}
+#notice.ok{border-left-color:var(--ok)} #notice.err{border-left-color:var(--err)} #notice.fallback{border-left-color:#c9a227}
+#notice button{position:absolute;right:8px;top:8px;border:0;font-size:18px;line-height:1;padding:4px 8px;background:none;color:var(--muted)}
+
+/* ───────────────────────── Mise en page ───────────────────────── */
+.layout{max-width:1320px;margin:0 auto;display:grid;grid-template-columns:1fr;padding:0 20px}
+article.doc{min-width:0;padding:28px 0 80px;padding-left:var(--gut);max-width:calc(49rem + var(--gut))}
+.doc p,.doc ul,.doc ol{max-width:41rem}
+.doc ul,.doc ol{padding-left:1.3em}
+.doc li{margin:.2em 0}
+.doc li::marker{color:var(--muted)}
+@media (min-width:1000px){
+  .layout{grid-template-columns:15rem minmax(0,1fr);column-gap:3rem}
+}
+@media (min-width:1280px){
+  :root{--gut:9rem}
+  .layout{column-gap:2.5rem}
+}
+
+/* ───────────────────────── Sommaire ───────────────────────── */
+nav.toc{font-family:var(--sans);font-size:14.5px}
+.toc-inner{position:sticky;top:calc(var(--head-h) + 20px);padding:28px 0 24px;max-height:calc(100vh - var(--head-h) - 20px);overflow:auto}
+.toc-title{font-weight:600;color:var(--ink);margin:0 0 10px;font-size:15px}
+.toc ol{list-style:none;margin:0;padding:0;border-left:1px solid var(--rule)}
+.toc li{margin:0}
+.toc a{display:grid;grid-template-columns:1.6em 1fr auto;gap:2px 6px;align-items:baseline;padding:6px 8px 6px 12px;margin-left:-1px;border-left:2px solid transparent;color:var(--ink-2);text-decoration:none;line-height:1.3}
+.toc a:hover{color:var(--ink);background:var(--ground)}
+.toc a[aria-current="true"]{border-left-color:var(--blue);color:var(--ink);font-weight:600}
+.toc .n{font-family:var(--mono);font-size:13px;color:var(--muted)}
+.toc .t{min-width:0}
+.toc .m{width:9px;height:9px;border:1px solid var(--faint);align-self:center}
+.toc .m.ok{background:var(--ok);border-color:var(--ok)}
+.toc .m.ko{border-color:var(--err);background:linear-gradient(135deg,transparent 45%,var(--err) 45% 55%,transparent 55%)}
+.toc .time{grid-column:2/4;font-size:12.5px;color:var(--muted);font-weight:400}
+.toc a.now .time{color:var(--blue);font-weight:600}
+.toc a.now .time::after{content:" · en cours"}
+.toc-score{margin:16px 0 0;padding-top:12px;border-top:1px solid var(--rule);color:var(--muted);font-size:13.5px}
+.toc-score b{color:var(--ink);font-family:var(--mono);font-weight:500}
+.toc-toggle{display:none}
+@media (max-width:999px){
+  nav.toc{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--rule);margin:0 -20px;padding:0 20px}
+  .toc-inner{position:static;padding:0;max-height:none}
+  .toc-toggle{display:flex;width:100%;justify-content:space-between;border:0;padding:10px 0;background:none;font-size:14.5px;border-radius:0}
+  .toc-toggle .cur{color:var(--muted);font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:70vw}
+  .toc-toggle::after{content:"";width:8px;height:8px;border-right:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink);transform:rotate(45deg);margin:0 4px 4px 10px;flex:none}
+  nav.toc.open .toc-toggle::after{transform:rotate(-135deg);margin-bottom:-2px}
+  .toc-title{display:none}
+  .toc-body{display:none;padding-bottom:12px;max-height:65vh;overflow:auto}
+  nav.toc.open .toc-body{display:block}
+}
+
+/* ───────────────────────── Titre (page de garde) ───────────────────────── */
+.hero{margin:8px 0 34px}
+@media (min-width:1280px){.hero{margin-left:calc(-1 * var(--gut))}}
+.hero .series{font-family:var(--sans);font-size:15px;color:var(--muted);margin:0 0 6px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.hero .series .tp{font-family:var(--sans);font-weight:600;color:var(--blue);font-size:15px;border:1.5px solid var(--blue);padding:1px 7px}
+.hero h1{font:600 clamp(2rem,4.2vw,2.95rem)/1.08 var(--serif);letter-spacing:-.012em;margin:0 0 14px;max-width:18em;text-wrap:balance}
+.hero .sub{font-size:18px;color:var(--ink-2);margin:0 0 20px;max-width:38rem}
+.rgbrule{display:grid;grid-template-rows:repeat(3,3px);gap:3px;width:min(100%,41rem);margin:0}
+.rgbrule i:nth-child(1){background:var(--r-red)} .rgbrule i:nth-child(2){background:var(--r-green)} .rgbrule i:nth-child(3){background:var(--r-blue)}
+.meta{display:flex;flex-wrap:wrap;gap:6px 28px;font-family:var(--sans);font-size:14.5px;color:var(--muted);margin-top:14px}
+.meta b{color:var(--ink);font-weight:600}
+
+/* ───────────────────────── Titres ───────────────────────── */
+h2,h3{font-family:var(--serif);color:var(--ink);text-wrap:balance}
+h2.part{position:relative;font-size:1.85rem;line-height:1.15;font-weight:600;margin:72px 0 20px;padding-top:22px;border-top:1px solid var(--rule);display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;letter-spacing:-.008em}
+h2.part .pnum{font:300 2.5rem/1 var(--sans);color:var(--blue);min-width:1ch}
+h2.part .ptime{font:500 14px/1.3 var(--sans);color:var(--muted);letter-spacing:0;flex-basis:100%;order:3}
+h2.part.plain .pnum{display:none}
+h3{font-size:1.25rem;font-weight:600;margin:36px 0 10px}
+@media (min-width:1280px){
+  h2.part{margin-left:calc(-1 * var(--gut));padding-left:var(--gut)}
+  h2.part .pnum{position:absolute;left:0;top:20px;font-size:3.1rem}
+  h2.part.plain .pnum{display:block}
+}
+
+/* ───────────────────────── Tableaux ───────────────────────── */
+.tablewrap{overflow-x:auto;margin:14px 0 20px;max-width:41rem}
+.tablewrap.wide{max-width:none}
+table{border-collapse:collapse;font:15px/1.4 var(--sans);width:100%}
+th,td{padding:7px 12px 7px 0;text-align:left;vertical-align:top;border-bottom:1px solid var(--rule-2)}
+th{font-weight:600;color:var(--ink);border-bottom:1.5px solid var(--ink)}
+tr:last-child td{border-bottom:1px solid var(--rule)}
+td b{font-weight:600}
+table.prog td:nth-child(1){font-family:var(--mono);font-size:13.5px;color:var(--blue);width:3.5em}
+table.prog td:nth-child(2){font-family:var(--mono);font-size:13.5px;white-space:nowrap;width:7em;color:var(--ink-2)}
+table.prog a{color:inherit;text-decoration:none} table.prog a:hover{text-decoration:underline}
+.yes{color:var(--ok);font-weight:600} .no{color:var(--muted)}
+
+code{font-family:var(--mono);font-size:.84em;background:var(--ground);padding:.08em .35em;border-radius:2px;color:var(--ink)}
+
+/* ───────────────────────── Encadrés + labels de marge ───────────────────────── */
+.box{position:relative;margin:22px 0;padding:2px 0 2px 18px;border-left:2px solid var(--k,var(--blue));--k:var(--blue);--kl:var(--blue-l)}
+.box.rappel{--k:var(--blue);--kl:var(--blue-l)}
+.box.exo{--k:var(--green);--kl:var(--green-l)}
+.box.quest{--k:var(--carmine);--kl:var(--carmine-l)}
+.box.info{--k:var(--ink-2);--kl:var(--ground-2)}
+.box.retenir{--k:var(--blue);--kl:var(--blue-l);background:var(--blue-l);border-left-width:4px;padding:12px 18px}
+.box > :last-child{margin-bottom:0}
+.box > .tag + *{margin-top:0}
+.tag{display:flex;align-items:center;gap:8px;font:600 14.5px/1.25 var(--sans);color:var(--k);margin:0 0 6px}
+.tag svg{flex:none;display:block}
+.tag .sub{display:block;font-weight:400;color:var(--muted);font-size:13px}
+.box-title{font:600 1.08rem/1.35 var(--serif);margin:0 0 8px;color:var(--ink)}
+@media (min-width:1280px){
+  .tag{position:absolute;left:calc(-1 * var(--gut));width:calc(var(--gut) - 22px);top:4px;margin:0;align-items:flex-start;flex-direction:column;gap:6px}
+  .box.retenir .tag{top:14px}
+  .box > .tag + *{margin-top:0}
+  .box > .tag + .box-title{margin-top:0}
+}
+.box p:first-of-type{margin-top:0}
+
+textarea.answer{display:block;width:100%;max-width:41rem;min-height:84px;margin:10px 0 2px;border:1px solid var(--rule);border-bottom:2px solid var(--k);border-radius:2px;padding:10px 12px;font:16px/1.5 var(--serif);color:var(--ink);background:#fcfcfd;resize:vertical}
+textarea.answer:focus{outline:none;border-color:var(--k);background:#fff;box-shadow:0 0 0 3px var(--kl)}
+.saved{font:13px var(--sans);color:var(--faint);min-height:1.2em}
+
+.mk{font:600 14px/1 var(--sans);color:var(--blue);margin-right:.35em}
+.mk-run::before{content:"";display:inline-block;border-style:solid;border-width:5px 0 5px 8px;border-color:transparent transparent transparent currentColor;margin-right:6px;vertical-align:1px}
+p.warn{border-left:2px solid #c9a227;padding-left:14px}
+p.warn .mk{color:var(--warn)}
+
+/* formules & matrices */
+.formula{border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:14px 4px;margin:16px 0;font:18px/1.6 var(--serif);display:flex;flex-wrap:wrap;gap:8px 36px;align-items:center;max-width:41rem}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 4px;line-height:1.25}
+.frac span:first-child{border-bottom:1.5px solid var(--ink);padding:0 4px}
+.mats{display:flex;gap:30px;align-items:center;flex-wrap:wrap;margin:12px 0}
+table.mat{width:auto;border:none;border-left:2px solid var(--ink);border-right:2px solid var(--ink)}
+table.mat td{border:none;padding:2px 10px;text-align:center;font-family:var(--mono);font-size:14.5px}
+.mats .lbl{font:600 15px var(--sans);margin-right:6px}
+
+/* ───────────────────────── Figures ───────────────────────── */
+figure.fig{margin:26px 0;padding:0;counter-increment:fig}
+article.doc{counter-reset:fig}
+figure.fig > .figbody{border:1px solid var(--rule);border-radius:3px;padding:16px 18px;background:var(--paper)}
+figure.fig svg,figure.fig img{width:100%;height:auto;display:block}
+figure.fig img{max-width:760px;margin:0 auto}
+figure.fig > figcaption{font:14.5px/1.5 var(--sans);color:var(--ink-2);margin-top:10px;max-width:46rem}
+figure.fig > figcaption::before{content:"Figure " counter(fig) " — ";font-weight:600;color:var(--ink)}
+figure.fig > figcaption b{color:var(--ink);font-weight:600}
+.credit{display:block;font-size:12.5px;margin-top:4px;color:var(--faint)}
+.fig-title{font:600 15px/1.35 var(--sans);margin:0 0 10px;color:var(--ink)}
+.ctrl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px;font:14px var(--sans)}
+.seg{display:inline-flex}
+.seg button{border-radius:0;margin-left:-1px;min-width:2.4em;justify-content:center}
+.seg button:first-child{border-radius:3px 0 0 3px;margin-left:0}
+.seg button:last-child{border-radius:0 3px 3px 0}
+.seg button.on{background:var(--ink);border-color:var(--ink);color:#fff;position:relative}
+.calc{font:13.5px/1.55 var(--mono);background:var(--ground);padding:9px 12px;margin-top:10px;min-height:2.3em;white-space:pre-wrap;word-break:break-word;border-radius:2px}
+.box figure.fig{margin:16px 0}
+@media (min-width:1280px){ article.doc > figure.fig{margin-left:calc(-1 * var(--gut))} article.doc > figure.fig > figcaption{padding-left:0} }
+
+/* ───────────────────────── À rendre ───────────────────────── */
+.checklist{list-style:none;padding:0!important;margin:14px 0;max-width:41rem}
+.checklist li{display:grid;grid-template-columns:22px 1fr;gap:10px;padding:8px 0;border-bottom:1px solid var(--rule-2);margin:0}
+.checklist .bx{width:16px;height:16px;border:1.5px solid var(--ink-2);margin-top:4px;position:relative}
+.checklist li.done .bx{background:var(--ok);border-color:var(--ok)}
+.checklist li.done .bx::after{content:"";position:absolute;left:4px;top:0;width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.checklist .det{display:block;font:13.5px var(--sans);color:var(--muted)}
+.sendpanel{border:1px solid var(--rule);border-top:3px solid var(--blue);padding:18px 20px;margin:20px 0;max-width:41rem;font-family:var(--sans)}
+.sendpanel .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.sendpanel .ident{font-size:15px;color:var(--ink-2);margin:0 0 12px}
+#sendBox{margin:12px 0 0;font-size:14.5px;line-height:1.45;color:var(--muted);max-width:none}
+#sendBox.ok{color:var(--ok)} #sendBox.err{color:var(--err)} #sendBox.fallback{color:var(--warn)}
+
+footer{max-width:1320px;margin:0 auto;padding:22px 20px 60px;color:var(--muted);font:13.5px/1.5 var(--sans);border-top:1px solid var(--rule)}
+
+/* ───────────────────────── Identification ───────────────────────── */
+#gate{position:fixed;inset:0;z-index:60;background:rgba(23,33,46,.55);display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:6vh 16px 24px}
+#gate.show{display:flex}
+.gate-card{background:var(--paper);width:100%;max-width:30rem;border-radius:4px;box-shadow:0 18px 50px rgba(10,20,35,.3);padding:0 0 22px}
+.gate-card .rgbrule{width:100%;gap:0}
+.gate-in{padding:22px 26px 0}
+.gate-card .series{font:500 14.5px var(--sans);color:var(--muted);margin:0 0 4px}
+.gate-card h2{font:600 1.6rem/1.2 var(--serif);margin:0 0 8px}
+.gate-card p{margin:0 0 18px;color:var(--ink-2);font-size:16px}
+.field{display:block;margin:0 0 14px;font:600 14.5px var(--sans);color:var(--ink)}
+.field input{display:block;width:100%;margin-top:5px;font:16px/1.3 var(--sans);padding:10px 12px;border:1px solid var(--rule);border-bottom:2px solid var(--ink-2);border-radius:2px;color:var(--ink);background:#fcfcfd}
+.field input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-l)}
+.field input[aria-invalid="true"]{border-color:var(--err);border-bottom-color:var(--err)}
+.field .opt{font-weight:400;color:var(--muted)}
+.gate-actions{display:flex;gap:10px;align-items:center;justify-content:flex-end;margin-top:20px}
+#gateErr{color:var(--err);font:14px var(--sans);min-height:1.2em;margin:0}
+.gate-two{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+@media (max-width:460px){.gate-two{grid-template-columns:1fr}}
+
+/* ───────────────────────── Petits écrans ───────────────────────── */
+@media (max-width:1279px){ .brand span{display:none} #exportBtn{display:none} }
+@media (max-width:999px){
+  :root{--head-h:0px}
+  header.top{position:static}
+  html{scroll-padding-top:64px}
+  .bar{padding:8px 14px;gap:6px 12px}
+  #status{order:5;flex-basis:100%;font-size:13px}
+  .brand span{display:none}
+  .layout{padding:0 16px}
+  nav.toc{margin:0 -16px;padding:0 16px}
+}
+@media (max-width:640px){
+  body{font-size:16.5px}
+  .who .lbl{display:none}
+  #sendHeadState{display:none}
+  .bar{font-size:14px}
+  #exportBtn{display:none}
+  .cell-head .kbd{display:none}
+  h2.part{font-size:1.55rem;margin-top:56px}
+  h2.part .pnum{font-size:2.1rem}
+  .formula{font-size:16px}
+  figure.fig > .figbody{padding:10px}
+  textarea.code{font-size:13px}
+}
+@media print{
+  header.top,nav.toc,#gate,#notice,.cell-head button{display:none!important}
+  :root{--gut:0px}
+  .layout{display:block}
+}
+/* Encadrés supplémentaires */
+.box.obs{--k:var(--green);--kl:var(--green-l)}
+.box.obs p{margin:.2em 0}
+.box.retenir p.big{font:600 1.22rem/1.4 var(--serif);margin:0;color:var(--ink);max-width:36rem;text-wrap:balance}
+.box.rappel ul{margin:.3em 0}
+.box .pg{font:13.5px var(--sans);color:var(--muted);white-space:nowrap}
+.formula.small{font-size:17px;padding:10px 4px;margin:10px 0}
+.formula i{font-style:italic}
+.q-n{font:600 14.5px var(--sans);color:var(--carmine);margin-right:.4em}
+.box.quest p{margin:.4em 0 0}
+.box.quest p:first-of-type{margin-top:0}
+.opt-badge{font:500 13px var(--sans);color:var(--muted);border:1px solid var(--rule);padding:1px 6px;margin-left:8px;vertical-align:3px;letter-spacing:0}
+
+/* ── Paillasse : figures interactives ── */
+figure.fig.bench > .figbody{padding:14px 16px 16px}
+.ctrls{display:flex;flex-wrap:wrap;gap:12px 26px;align-items:flex-end;font:14px/1.3 var(--sans);margin:0 0 14px}
+.ctrls.after{margin:14px 0 0}
+.cg{display:flex;flex-direction:column;gap:5px;min-width:0}
+.cg > .cl{color:var(--muted);font-size:13.5px;display:block;white-space:nowrap}
+.cg > .cl output{float:right;padding-left:12px}
+.cg > .cl output{font-family:var(--mono);color:var(--ink);font-size:13.5px;font-variant-numeric:tabular-nums}
+.cg.range{flex:1 1 200px;max-width:340px}
+.seg{flex-wrap:wrap;row-gap:4px}
+.seg button{padding:6px 11px;font-size:14px;white-space:nowrap}
+.seg button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff;position:relative;z-index:1}
+.seg button:disabled{opacity:.35}
+label.chk{display:inline-flex;gap:8px;align-items:center;cursor:pointer;font:14px var(--sans);padding:6px 0}
+label.chk input{width:17px;height:17px;accent-color:var(--ink);margin:0}
+button.small{padding:6px 10px;font-size:13.5px}
+
+/* curseurs : piste fine, poignée carrée, grande zone tactile */
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;margin:0;cursor:pointer;touch-action:pan-y}
+input[type=range]::-webkit-slider-runnable-track{height:3px;background:linear-gradient(var(--ink-2),var(--ink-2)) 0/var(--p,50%) 100% no-repeat,var(--rule)}
+input[type=range]::-moz-range-track{height:3px;background:var(--rule)}
+input[type=range]::-moz-range-progress{height:3px;background:var(--ink-2)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:22px;margin-top:-9.5px;background:var(--paper);border:2px solid var(--ink);border-radius:2px}
+input[type=range]::-moz-range-thumb{width:13px;height:19px;background:var(--paper);border:2px solid var(--ink);border-radius:2px}
+input[type=range]:focus-visible{outline:none}
+input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 3px var(--blue-l);border-color:var(--blue)}
+input[type=range]:focus-visible::-moz-range-thumb{box-shadow:0 0 0 3px var(--blue-l);border-color:var(--blue)}
+@media (pointer:coarse){input[type=range]{height:36px}input[type=range]::-webkit-slider-thumb{width:22px;height:28px;margin-top:-12.5px}}
+
+/* panneaux d'images */
+.panes{display:grid;grid-template-columns:repeat(var(--cols,3),minmax(0,1fr));gap:14px}
+.panes.c2{--cols:2;max-width:640px}.panes.c4{--cols:4}
+.pane{min-width:0;margin:0}
+.pane-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font:13.5px/1.3 var(--sans);color:var(--ink-2);margin:0 0 5px;min-height:1.3em}
+.pane-h b{font-weight:600;color:var(--ink)}
+.pane-h .ro{font-family:var(--mono);font-size:12.5px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.pane canvas{display:block;width:100%;height:auto;aspect-ratio:1;background:var(--px);image-rendering:auto}
+.pane canvas.pix{image-rendering:pixelated}
+.pane canvas.click{cursor:crosshair;touch-action:none}
+.pane.win canvas{outline:2px solid var(--green);outline-offset:2px}
+.step-n{font:600 12.5px var(--mono);color:var(--blue);margin-right:4px}
+canvas.plot{display:block;width:100%;background:var(--paper);touch-action:pan-y}
+.readout{font:13.5px/1.55 var(--mono);color:var(--ink-2);background:var(--ground);padding:8px 12px;margin-top:12px;border-radius:2px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.readout b{color:var(--ink);font-weight:500}
+.readout .hl{color:var(--carmine)}
+.readout .good{color:var(--ok)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 18px;font:13px var(--sans);color:var(--ink-2);margin:8px 0 0}
+.legend em{font-style:italic}
+.legend i{display:inline-block;width:16px;height:3px;vertical-align:4px;margin-right:6px}
+.legend i.sq{width:10px;height:10px;vertical-align:-1px}
+.subhead{font:600 15px/1.35 var(--sans);color:var(--ink);margin:18px 0 8px;padding-top:14px;border-top:1px solid var(--rule-2)}
+.subhead:first-child{margin-top:0;padding-top:0;border-top:0}
+.credit-line{font:12.5px/1.4 var(--sans);color:var(--faint);margin:8px 0 0}
+
+/* ═════════ Ajouts propres au TP « Techniques multimédia » ═════════ */
+/* Signature de la série : un signal échantillonné puis quantifié */
+.sig{display:block;width:min(100%,41rem);height:auto;margin:0;overflow:visible}
+.brand .mark{width:26px;height:12px;fill:var(--ink)}
+.brand .mark rect:nth-child(odd){fill:var(--blue)}
+.gate-card .sigband{display:block;height:6px;background:var(--ink)}
+.hero .sig{margin-top:6px}
+.backlink{font:14px var(--sans);color:var(--muted);text-decoration:none;white-space:nowrap}
+.backlink:hover{color:var(--blue);text-decoration:underline}
+
+#progress{flex:1 1 0;min-width:120px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted);font-size:14px}
+#progress b{font-family:var(--mono);font-weight:500;color:var(--ink)}
+
+/* Bandeaux de chapitre (titres du cours) */
+h2.chap{margin:96px 0 0;padding:18px 0 16px;border-top:3px solid var(--ink);border-bottom:1px solid var(--rule);display:grid;grid-template-columns:auto 1fr;column-gap:18px;align-items:center;font-weight:600}
+h2.chap .cnum{font:300 3rem/1 var(--sans);color:var(--ink);grid-row:1 / span 3;align-self:start}
+h2.chap .clab{font:500 14px/1.3 var(--sans);color:var(--muted)}
+h2.chap .ctitle{font:600 1.95rem/1.15 var(--serif);letter-spacing:-.01em;color:var(--ink)}
+h2.chap .cdesc{font:400 14px/1.4 var(--sans);color:var(--muted);margin-top:3px}
+h2.chap + h2.part{margin-top:34px;border-top:0;padding-top:0}
+@media (min-width:1280px){
+  h2.chap{margin-left:calc(-1 * var(--gut));padding-left:var(--gut);position:relative}
+  h2.chap .cnum{position:absolute;left:0;top:16px;font-size:3.4rem}
+  h2.chap{grid-template-columns:1fr}
+}
+
+/* Mots clés */
+.kw{margin:4px 0 20px;max-width:41rem}
+.kw-h{font:600 14.5px var(--sans);color:var(--ink);margin:0 0 4px}
+.kw dl{display:grid;grid-template-columns:max-content 1fr;gap:3px 14px;margin:0;font:15px/1.45 var(--sans);color:var(--ink-2)}
+.kw dt{font-weight:600;color:var(--ink)}
+.kw dd{margin:0}
+@media (max-width:560px){ .kw dl{grid-template-columns:1fr;gap:0} .kw dd{margin-bottom:6px} }
+
+/* Figures du cours */
+figure.fig.cours > .figbody{padding:10px;max-width:520px}
+figure.fig.cours img{max-width:100%}
+.box figure.fig.cours{margin:14px 0 6px}
+
+/* Regarde bien */
+.look{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start;margin:14px 0 0;padding:10px 14px;background:var(--warn-l);border-left:3px solid #c9a227;font:15px/1.45 var(--sans);color:var(--ink);max-width:46rem}
+.look svg{margin-top:3px;color:var(--warn)}
+.look b.lk{color:var(--warn);font-weight:600;margin-right:4px}
+
+/* Ligne de pixels (RLE) */
+.pxrow{display:grid;grid-template-columns:repeat(var(--n,11),minmax(0,40px));border-top:1px solid var(--ink-2);border-left:1px solid var(--ink-2);width:max-content;max-width:100%}
+.pxrow button{height:40px;border:0;border-right:1px solid var(--ink-2);border-bottom:1px solid var(--ink-2);border-radius:0;padding:0;justify-content:center;font:13px var(--mono);background:#1b1f24;color:#c9d1d9;min-width:0}
+.pxrow button.w{background:#fff;color:var(--ink)}
+.pxrow button:hover{box-shadow:inset 0 0 0 2px var(--blue)}
+.pxrow.small button{height:20px;font-size:10px;pointer-events:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0;font:14px var(--mono)}
+.chip{border:1px solid var(--rule);padding:2px 7px;background:var(--paper);border-radius:2px}
+.imgline{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;max-width:560px}
+.imgline canvas{display:block;width:100%;height:auto;touch-action:pan-y;cursor:crosshair;background:var(--ground)}
+canvas.strip{height:22px!important;cursor:default;image-rendering:pixelated;border:1px solid var(--rule)}
+.halves{display:flex;justify-content:space-between;font:12.5px var(--sans);color:var(--muted);margin-top:-4px}
+
+/* Arbre de codage */
+.treebox{overflow-x:auto;border:1px solid var(--rule-2);background:#fbfbfc;padding:6px 4px;margin-top:4px}
+figure.fig .treebox svg{display:block;margin:0 auto;width:auto;max-width:none;height:auto}
+.tree-e{stroke:var(--ink-2);stroke-width:1.4;fill:none}
+.tree-b{font:600 12px var(--sans);fill:var(--blue)}
+.tree-n{fill:var(--ground-2);stroke:var(--ink-2);stroke-width:1.2}
+.tree-l{fill:#fff;stroke:var(--ink);stroke-width:1.4}
+.tree-t{font:600 14px var(--mono);fill:var(--ink)}
+.tree-w{font:11.5px var(--sans);fill:var(--muted)}
+.tree-c{font:11.5px var(--mono);fill:var(--carmine)}
+input.word{font:16px var(--mono);padding:7px 10px;border:1px solid var(--rule);border-bottom:2px solid var(--ink-2);border-radius:2px;width:15em;max-width:100%;text-transform:uppercase;background:#fcfcfd}
+input.word:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-l)}
+table.codes{font-size:14.5px;max-width:36rem}
+table.codes td,table.codes th{padding:4px 14px 4px 0}
+table.codes td.m{font-family:var(--mono)}
+table.codes tr.top td{color:var(--ok);font-weight:600}
+
+/* JPEG */
+.jpgmain{position:relative;max-width:640px}
+.jpgmain canvas{display:block;width:100%;height:auto;cursor:crosshair;touch-action:pan-y;background:var(--ground)}
+.zooms{display:grid;grid-template-columns:repeat(2,minmax(0,256px));gap:14px;margin-top:14px}
+.zooms canvas{display:block;width:100%;height:auto;aspect-ratio:1;image-rendering:pixelated;background:var(--ground)}
+table.sizes{font-size:14.5px;max-width:40rem}
+table.sizes td,table.sizes th{padding:5px 14px 5px 0}
+table.sizes td.r{font-family:var(--mono);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+table.sizes th.r{text-align:right}
+table.sizes tr.cur td{background:var(--blue-l)}
+
+/* Lecteurs audio */
+.play{display:inline-flex}
+.play::before{content:"";display:inline-block;border-style:solid;border-width:5px 0 5px 8px;border-color:transparent transparent transparent currentColor}
+button.play.on{background:var(--ink);border-color:var(--ink);color:#fff}
+
+/* Vidéo */
+.vid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.vid2 video,.vid2 canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#1b1f24}
+.bars{display:grid;gap:8px;margin-top:12px;max-width:40rem;font:13.5px var(--sans)}
+.bar-row{display:grid;grid-template-columns:7.5em 1fr;gap:10px;align-items:center}
+.bar-row .b{height:16px;background:var(--ink-2)}
+.bar-row .b.mp4{background:var(--carmine);min-width:2px}
+.bar-row .v{grid-column:2;font:12.5px var(--mono);color:var(--muted);margin-top:-4px}
+
+/* Complète le code (cellule façon Colab) */
+.cell{margin:24px 0;border:1px solid var(--rule);border-radius:3px;background:#f7f8fa;max-width:46rem}
+.cell-h{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--rule);font:600 14.5px var(--sans);color:var(--green);background:var(--paper);border-radius:3px 3px 0 0}
+.cell-h .runic{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--rule);display:inline-flex;align-items:center;justify-content:center;flex:none}
+.cell-h .runic::before{content:"";border-style:solid;border-width:4px 0 4px 6px;border-color:transparent transparent transparent var(--faint);margin-left:2px}
+.cell-h .sub{font-weight:400;color:var(--muted);font-size:13.5px}
+.cell pre{margin:0;padding:12px 14px;font:14px/1.85 var(--mono);overflow-x:auto;color:var(--ink);tab-size:4}
+.cell pre .c{color:#6a737d;font-style:italic}
+.cell pre .k{color:#1d4f91;font-weight:500}
+.cell pre .n{color:#9a3412}
+.cell pre .s{color:#2c6a4a}
+input.blank{font:14px var(--mono);font-style:normal;width:var(--w,6ch);padding:1px 4px;margin:0 1px;border:1px solid var(--rule);border-bottom:2px solid var(--blue);background:#fff;color:var(--ink);border-radius:2px 2px 0 0;text-align:center;vertical-align:baseline}
+input.blank:focus{outline:none;box-shadow:0 0 0 3px var(--blue-l)}
+input.blank.ok{border-color:var(--ok);background:var(--ok-l)}
+input.blank.ko{border-color:var(--err);background:var(--err-l)}
+@media (pointer:coarse){input.blank{font-size:16px}}
+.cell-f{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:10px 12px;border-top:1px solid var(--rule);background:var(--paper)}
+.cell-msg{font:14.5px/1.4 var(--sans);color:var(--muted);min-height:1.2em;flex:1 1 14rem}
+.cell-msg.ok{color:var(--ok);font-weight:600} .cell-msg.ko{color:var(--err)} .cell-msg.warn{color:var(--warn)}
+ol.hints{margin:0;padding:10px 14px 12px 36px;font:14.5px/1.45 var(--sans);color:var(--ink-2);background:var(--paper);border-top:1px dashed var(--rule);border-radius:0 0 3px 3px}
+ol.hints li{margin:2px 0}
+ol.hints li::marker{color:var(--warn);font-weight:600}
+
+/* QCM */
+.qcm{margin:6px 0 20px}
+.qcm .qq{margin:0}
+.qcm .opts{display:flex;flex-direction:column;gap:6px;max-width:36rem;margin-top:8px}
+.qcm .opts button{justify-content:flex-start;text-align:left;font:15px/1.35 var(--sans);padding:9px 12px;min-height:42px;width:100%}
+.qcm .opts button .l{font:500 13px var(--mono);color:var(--muted);margin-right:6px;flex:none}
+.qcm .opts button:disabled{opacity:1;cursor:default}
+.qcm.locked .opts button{opacity:.55}
+.qcm.locked .opts button.chosen,.qcm.locked .opts button.right{opacity:1}
+.qcm .opts button.right{border-color:var(--ok);box-shadow:inset 3px 0 0 var(--ok)}
+.qcm .opts button.chosen.ok{background:var(--ok-l)}
+.qcm .opts button.chosen.ko{border-color:var(--err);background:var(--err-l);box-shadow:inset 3px 0 0 var(--err)}
+.qfb{font:14.5px/1.45 var(--sans);margin:8px 0 0;min-height:0}
+.qfb.ok{color:var(--ok)} .qfb.ko{color:var(--err)}
+.qfb b{font-weight:600}
+textarea.answer.short{min-height:64px}
+
+.row-btns{display:flex;gap:8px;flex-wrap:wrap}
+/* bilan */
+table.bilan td:first-child{white-space:nowrap;font-weight:600}
+table.bilan td:last-child{white-space:nowrap;color:var(--muted)}
+
+@media (max-width:999px){ #progress{order:5;flex-basis:100%;font-size:13px} }
+@media (max-width:760px){
+  .vid2{grid-template-columns:1fr}
+  .zooms{gap:8px}
+}
+@media (max-width:640px){
+  figure.fig.bench > .figbody{padding:10px 10px 12px}
+  .ctrls{gap:10px 16px}
+  .cg.range{flex-basis:100%;max-width:none}
+  .seg button{padding:6px 9px;font-size:13.5px}
+  h2.chap .ctitle{font-size:1.5rem}
+  h2.chap .cnum{font-size:2.3rem}
+  .pxrow button{height:32px}
+  .cell pre{font-size:13px;padding:10px 10px 12px;white-space:pre-wrap}
+  .cell pre .c{font-size:12px}
+  table.sizes td.r{white-space:normal}
+  input.blank{font-size:16px}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="bar">
+    <a class="brand" href="#top"><svg class="mark" viewBox="0 0 26 12" aria-hidden="true"><rect x="0" y="4.5" width="2" height="7.5"/><rect x="3" y="1.5" width="2" height="10.5"/><rect x="6" y="0" width="2" height="12"/><rect x="9" y="1.5" width="2" height="10.5"/><rect x="12" y="4.5" width="2" height="7.5"/><rect x="15" y="9" width="2" height="3"/><rect x="18" y="10.5" width="2" height="1.5"/><rect x="21" y="9" width="2" height="3"/><rect x="24" y="6" width="2" height="6"/></svg><b>TP · Techniques multimédia</b><span>MATI 1</span></a>
+    <a class="backlink" href="../">← TP Traitement d’images</a>
+    <span id="progress" title="Ateliers manipulés et score automatique (trous justes + QCM justes)">Ateliers <b id="pgAct">0 / 7</b> · Score <b id="pgScore">0 / 28</b></span>
+    <span class="chrono-wrap"><span class="chrono" id="chrono" aria-label="Temps restant">45:00</span><button id="chronoBtn" type="button" title="Chronomètre de 45 minutes"><span class="tri"></span>Démarrer</button></span>
+    <span class="who"><span class="lbl">Connecté :</span><span id="whoName">non identifié</span><button type="button" class="linkish" data-action="identite">Modifier</button></span>
+    <span class="send-head"><span id="sendHeadState"></span><button type="button" class="primary" data-action="envoyer">Envoyer mes réponses</button></span>
+  </div>
+</header>
+<div id="notice" role="status" aria-live="polite"><span id="noticeTxt"></span><button type="button" id="noticeClose" aria-label="Fermer">×</button></div>
+
+<div id="gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+  <form class="gate-card" id="gateForm" novalidate>
+    <span class="sigband" aria-hidden="true"></span>
+    <div class="gate-in">
+      <p class="series">TP · Techniques multimédia · MATI 1</p>
+      <h2 id="gateTitle">Compresser, numériser, mesurer</h2>
+      <p>Écris ton nom, ton prénom et ton groupe. Ils sont envoyés avec tes réponses.</p>
+      <div class="gate-two">
+        <label class="field">Nom<input id="gNom" name="nom" autocomplete="family-name" required></label>
+        <label class="field">Prénom<input id="gPrenom" name="prenom" autocomplete="given-name" required></label>
+      </div>
+      <label class="field">Groupe<input id="gGroupe" name="groupe" placeholder="ex. G2" required></label>
+      <p id="gateErr" role="alert"></p>
+      <div class="gate-actions"><button type="button" id="gateCancel" hidden>Annuler</button><button type="submit" class="primary">Commencer le TP</button></div>
+    </div>
+  </form>
+</div>
+
+<main id="main">
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Sommaire">
+<div class="toc-inner">
+<button type="button" class="toc-toggle" id="tocToggle" aria-expanded="false" aria-controls="tocBody"><span>Sommaire</span><span class="cur" id="tocCur"></span></button>
+<div class="toc-body" id="tocBody">
+<p class="toc-title">Sommaire</p>
+<ol>
+<li><a href="#top" data-short="Présentation"><span class="n">–</span><span class="t">Présentation</span><span></span><span class="time">avant de commencer</span></a></li>
+<li><a href="#a1" data-short="1. RLE" data-debut="0" data-fin="6"><span class="n">1</span><span class="t">RLE</span><span class="m" data-act="a1"></span><span class="time">0–6 min</span></a></li>
+<li><a href="#a2" data-short="2. Shannon-Fano et Huffman" data-debut="6" data-fin="13"><span class="n">2</span><span class="t">Shannon-Fano et Huffman</span><span class="m" data-act="a2"></span><span class="time">6–13 min</span></a></li>
+<li><a href="#a3" data-short="3. JPEG et PNG" data-debut="13" data-fin="20"><span class="n">3</span><span class="t">JPEG et PNG</span><span class="m" data-act="a3"></span><span class="time">13–20 min</span></a></li>
+<li><a href="#a4" data-short="4. Période et fréquence" data-debut="20" data-fin="26"><span class="n">4</span><span class="t">Période et fréquence</span><span class="m" data-act="a4"></span><span class="time">20–26 min</span></a></li>
+<li><a href="#a5" data-short="5. Échantillonnage" data-debut="26" data-fin="32"><span class="n">5</span><span class="t">Échantillonnage et Nyquist</span><span class="m" data-act="a5"></span><span class="time">26–32 min</span></a></li>
+<li><a href="#a6" data-short="6. Quantification et débit" data-debut="32" data-fin="39"><span class="n">6</span><span class="t">Quantification et débit</span><span class="m" data-act="a6"></span><span class="time">32–39 min</span></a></li>
+<li><a href="#a7" data-short="7. Vidéo" data-debut="39" data-fin="45"><span class="n">7</span><span class="t">La vidéo</span><span class="m" data-act="a7"></span><span class="time">39–45 min</span></a></li>
+<li><a href="#bilan" data-short="Bilan"><span class="n">–</span><span class="t">Bilan</span><span></span><span class="time">à relire</span></a></li>
+<li><a href="#rendre" data-short="Travail à rendre"><span class="n">–</span><span class="t">Travail à rendre</span><span></span><span class="time">envoi des réponses</span></a></li>
+</ol>
+<p class="toc-score">Activités explorées : <b id="tocScore">0 / 7</b><br>Score automatique : <b id="tocPts">0 / 28</b></p>
+</div>
+</div>
+</nav>
+<article class="doc">
+
+<header class="hero" id="top">
+  <p class="series"><span class="tp">TP 2</span><span>Techniques multimédia · MATI 1 · suite du notebook (parties 2.7 à 4.3)</span></p>
+  <h1>Compresser une image, numériser un son, mesurer une vidéo</h1>
+  <p class="sub">45 minutes, 7 ateliers. Tu manipules, tu observes, tu complètes deux trous dans du code, puis tu réponds.</p>
+  <svg class="sig" id="sig" viewBox="0 0 656 64" role="img" aria-label="Un signal continu, ses échantillons et sa version quantifiée en escalier"></svg>
+</header>
+
+<p>Tu as fini la partie 2.6 du notebook. Ici, on fait la suite : la compression, le son et la vidéo. Tout se calcule dans ton navigateur, avec les fichiers du dossier du TP.</p>
+
+<div class="tablewrap"><table class="prog">
+  <tr><th>Atelier</th><th>Temps</th><th>Notion</th></tr>
+  <tr><td>1</td><td>0–6 min</td><td><a href="#a1">RLE : compter les répétitions</a></td></tr>
+  <tr><td>2</td><td>6–13 min</td><td><a href="#a2">Shannon-Fano et Huffman : des codes courts</a></td></tr>
+  <tr><td>3</td><td>13–20 min</td><td><a href="#a3">JPEG et PNG : avec ou sans perte</a></td></tr>
+  <tr><td>4</td><td>20–26 min</td><td><a href="#a4">Le son : période et fréquence</a></td></tr>
+  <tr><td>5</td><td>26–32 min</td><td><a href="#a5">Échantillonner : Nyquist-Shannon</a></td></tr>
+  <tr><td>6</td><td>32–39 min</td><td><a href="#a6">Quantifier et calculer le débit</a></td></tr>
+  <tr><td>7</td><td>39–45 min</td><td><a href="#a7">La vidéo : des images et un débit</a></td></tr>
+</table></div>
+
+<div class="box info">
+<div class="tag"><span>Mode d’emploi</span></div>
+<ul>
+  <li>Chaque atelier a le même plan : mots clés, rappel du cours, expérience, code à compléter, questions, à retenir.</li>
+  <li>Bouge les curseurs, clique, écoute. Le résultat change tout de suite.</li>
+  <li><b>Code</b> : remplis les cases vides, puis clique sur <b>Vérifier</b>. Tu n’exécutes rien.</li>
+  <li><b>QCM</b> : ton premier clic compte. Réfléchis avant de cliquer.</li>
+  <li>Ateliers 4 à 6 : mets un casque ou baisse le son.</li>
+  <li>Tes réponses restent dans ce navigateur. À la fin, clique sur <b>Envoyer mes réponses</b>.</li>
+</ul>
+</div>
+
+<!-- ═════════════════════ CHAPITRE II ═════════════════════ -->
+<h2 class="chap" id="ch2"><span class="cnum">II</span><span class="clab">Chapitre II du cours · Traitement d’images</span><span class="ctitle">Techniques de compression</span><span class="cdesc">Ateliers 1 à 3 · 20 minutes · cours p. 31–51</span></h2>
+
+<!-- ═════════════ ATELIER 1 ═════════════ -->
+<h2 class="part" id="a1"><span class="pnum">1</span><span class="ptitle">RLE : compter les répétitions</span><span class="ptime">0–6 min · notebook 2.7 et 2.8</span></h2>
+<div class="kw"><p class="kw-h">Mots clés</p><dl>
+  <dt>Sans perte</dt><dd>on retrouve exactement les données de départ.</dd>
+  <dt>RLE (ou RLC)</dt><dd>on remplace une suite de valeurs identiques par un couple.</dd>
+  <dt>Couple (n, v)</dt><dd>n = combien de fois, v = quelle valeur.</dd>
+</dl></div>
+
+<div class="box rappel">
+<div class="tag"><span>Rappel du cours<span class="sub">p. 31–33</span></span></div>
+<ul>
+  <li>Compresser, c’est réduire la taille des données. Sans perte : aucune information n’est perdue. <span class="pg">(p. 31–32)</span></li>
+  <li>RLE remplace <b>n</b> octets identiques de valeur <b>v</b> par le couple <b>(n, v)</b>. <span class="pg">(p. 33)</span></li>
+  <li>Exemple : 0000 111 00 11 devient (4,0), (3,1), (2,0), (2,1) : <b>8 octets au lieu de 11</b>. <span class="pg">(p. 33)</span></li>
+  <li>Point faible : 0 1 0 1 0 1… donne un couple par pixel. Le résultat prend <b>2 fois plus de place</b>. <span class="pg">(p. 33)</span></li>
+</ul>
+</div>
+
+<figure class="fig bench" data-act="a1"><div class="figbody">
+  <p class="fig-title">1. Une ligne de pixels. Clique sur une case pour changer noir / blanc.</p>
+  <div class="ctrls"><div class="cg"><span class="cl">Ligne de départ</span><div class="seg" id="a1pre"></div></div></div>
+  <div class="pxrow" id="a1row"></div>
+  <div class="chips" id="a1codes" aria-live="polite"></div>
+  <div class="readout" id="a1ro"></div>
+  <p class="credit-line" id="a1dec"></p>
+  <div class="subhead">2. Une ligne d’une vraie image. Glisse sur l’image pour choisir la ligne.</div>
+  <div class="ctrls"><div class="cg"><span class="cl">Image</span><div class="seg" id="a1img"></div></div></div>
+  <div class="imgline">
+    <canvas id="a1cv" width="480" height="320" aria-label="Image : glisse pour choisir une ligne"></canvas>
+    <canvas id="a1strip" class="strip" width="480" height="1" aria-label="La ligne choisie, en noir et blanc"></canvas>
+    <div class="halves"><span>moitié gauche</span><span>moitié droite</span></div>
+  </div>
+  <div class="readout" id="a1ro2"></div>
+  <p class="look"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="8" cy="8" r="2.2" fill="currentColor"/></svg><span><b class="lk">Regarde bien :</b>choisis « Lisse et bruitée ». À gauche, toute la moitié tient en un seul couple. À droite, la couleur change presque à chaque pixel : un couple tous les 2 pixels, donc aucun gain, parfois même plus gros.</span></p>
+  </div>
+  <figcaption><b>RLE sur une ligne.</b> Convention du cours : 0 = noir, 1 = blanc. Un pixel = 1 octet, un couple = 2 octets. Dans l’image, un pixel est blanc si sa luminance Y = 0,299 R + 0,587 V + 0,114 B vaut au moins 128 (p. 43).<span class="credit">Images : fichiers 04_texture_damier.png et 08_zone_lisse_bruitee.png du dossier du TP.</span></figcaption>
+</figure>
+
+<div class="cell" data-cell="a1">
+  <div class="cell-h"><span class="runic" aria-hidden="true"></span>Complète le code <span class="sub">décoder un code RLE, puis calculer le taux</span></div>
+<pre><span class="k">for</span> nombre, valeur <span class="k">in</span> code:            <span class="c"># chaque couple (n, v)</span>
+    ligne += [valeur] * <input class="blank" style="--w:8ch" data-ok="nombre|n" aria-label="Trou 1" autocomplete="off" spellcheck="false">         <span class="c"># répéter la valeur n fois</span>
+taux = len(ligne) / (<input class="blank" style="--w:4ch" data-num="2" aria-label="Trou 2" autocomplete="off" spellcheck="false"> * len(code))  <span class="c"># 1 couple = 2 octets</span></pre>
+  <div class="cell-f"><button type="button" class="primary" data-verif>Vérifier</button><button type="button" data-indice>Indice</button><span class="cell-msg" aria-live="polite"></span></div>
+  <ol class="hints" hidden>
+    <li>Lis le commentaire au bout de chaque ligne.</li>
+    <li>Trou 1 : dans le couple (n, v), c’est n qui dit combien de fois répéter.</li>
+    <li>Trou 1 : ici, n porte le nom du premier mot écrit après <code>for</code>.</li>
+    <li>Trou 2 : un couple (n, v) prend un octet pour n et un octet pour v.</li>
+  </ol>
+</div>
+
+<div class="box quest">
+<div class="tag"><span>Questions</span></div>
+<div class="qcm" data-qcm="a1_1" data-label="A1 · QCM 1" data-explain="11 pixels qui alternent donnent 11 couples, donc 22 octets au lieu de 11.">
+  <p class="qq"><span class="q-n">1.1</span>Choisis « Pire cas ». Que fait le RLE ?</p>
+  <div class="opts"><button type="button">Il divise la taille par 2.</button><button type="button" data-ok>Il double la taille.</button><button type="button">Il ne change pas la taille.</button></div>
+  <p class="qfb" aria-live="polite"></p>
+</div>
+<div class="qcm" data-qcm="a1_2" data-label="A1 · QCM 2" data-explain="À gauche, la couleur ne change pas : 1 seul couple. À droite, elle change sans arrêt.">
+  <p class="qq"><span class="q-n">1.2</span>Image « Lisse et bruitée » : quelle moitié se compresse le mieux ?</p>
+  <div class="opts"><button type="button" data-ok>La moitié lisse (à gauche).</button><button type="button">La moitié bruitée (à droite).</button><button type="button">Les deux pareil.</button></div>
+  <p class="qfb" aria-live="polite"></p>
+</div>
+<p><span class="q-n">1.3</span>Pourquoi le damier se compresse-t-il bien en RLE ? Une phrase.</p>
+<textarea class="answer short" data-q="a1_p" data-label="A1 · Phrase" aria-label="Réponse 1.3"></textarea>
+</div>
+
+<div class="box retenir"><div class="tag"><span>À retenir</span></div>
+<p class="big">RLE aime les longues suites identiques. Sur du bruit, il fait grossir les données.</p></div>
+
+<!-- ═════════════ ATELIER 2 ═════════════ -->
+<h2 class="part" id="a2"><span class="pnum">2</span><span class="ptitle">Shannon-Fano et Huffman : des codes courts</span><span class="ptime">6–13 min · notebook 2.9</span></h2>
+<div class="kw"><p class="kw-h">Mots clés</p><dl>
+  <dt>Fréquence</dt><dd>combien de fois une lettre apparaît.</dd>
+  <dt>Code préfixe</dt><dd>aucun code n’est le début d’un autre. On décode sans erreur.</dd>
+  <dt>Code fixe</dt><dd>toutes les lettres ont le même nombre de bits.</dd>
+</dl></div>
+
+<div class="box rappel">
+<div class="tag"><span>Rappel du cours<span class="sub">p. 34–40</span></span></div>
+<ul>
+  <li><b>Shannon-Fano</b> : on range les symboles par fréquence. On coupe en deux groupes de fréquences proches. On met 0 au premier groupe, 1 au second. On recommence. <span class="pg">(p. 34)</span></li>
+  <li><b>Huffman</b> : on regroupe les deux symboles les moins fréquents et on additionne. On recommence jusqu’à un seul nœud. On lit l’arbre à l’envers. <span class="pg">(p. 40)</span></li>
+  <li>Huffman est optimal : moins de bits pour les symboles fréquents. Les deux moins fréquents ont la même longueur. <span class="pg">(p. 39)</span></li>
+</ul>
+<figure class="fig cours"><div class="figbody"><img src="assets/cours_p40_huffman.png" width="694" height="408" loading="lazy" alt="Arbre de Huffman du cours pour a, b, c, d, e de probabilités 0,2 ; 0,4 ; 0,2 ; 0,1 ; 0,1 : codes 01, 1, 000, 0010, 0011."></div>
+<figcaption><b>Arbre de Huffman du cours.</b> Choisis « Exemple p. 40 » et Huffman : la page trouve les mêmes codes.<span class="credit">Figure : cours Techniques multimédia MATI 1, p. 40.</span></figcaption></figure>
+</div>
+
+<figure class="fig bench" data-act="a2"><div class="figbody">
+  <div class="ctrls">
+    <div class="cg"><label class="cl" for="a2mot">Ton mot (lettres seulement)</label><input id="a2mot" class="word" maxlength="24" autocomplete="off" spellcheck="false"></div>
+    <div class="cg"><span class="cl">Ou un exemple</span><div class="seg" id="a2pre"></div></div>
+  </div>
+  <div class="ctrls"><div class="cg"><span class="cl">Méthode</span><div class="seg" id="a2meth"></div></div></div>
+  <div class="treebox" id="a2tree" aria-label="Arbre de codage"></div>
+  <div class="tablewrap"><table class="codes"><thead><tr><th>Lettre</th><th id="a2wh">Fréquence</th><th>Code</th><th>Bits</th></tr></thead><tbody id="a2tab"></tbody></table></div>
+  <div class="readout" id="a2ro"></div>
+  <p class="look"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="8" cy="8" r="2.2" fill="currentColor"/></svg><span><b class="lk">Regarde bien :</b>la lettre la plus fréquente (en vert) a le code le plus court. Compare le total avec le code fixe.</span></p>
+  </div>
+  <figcaption><b>Construire le code.</b> Sur chaque branche : 0 à gauche, 1 à droite. Sous chaque lettre : sa fréquence. Le code d’une lettre se lit de la racine (en haut) jusqu’à la lettre.</figcaption>
+</figure>
+
+<div class="cell" data-cell="a2">
+  <div class="cell-h"><span class="runic" aria-hidden="true"></span>Complète le code <span class="sub">comparer avec un code fixe (exercice p. 39)</span></div>
+<pre>message = <span class="s">'ACBBCAAACBBB'</span>
+bits_code = <span class="n">19</span>                      <span class="c"># avec le code B=0, A=10, C=11</span>
+bits_fixe = len(message) * <input class="blank" style="--w:4ch" data-num="2" aria-label="Trou 1" autocomplete="off" spellcheck="false">     <span class="c"># 3 lettres : bits par lettre (code fixe)</span>
+print(bits_fixe - bits_code)        <span class="c"># bits gagnés : affiche <input class="blank" style="--w:4ch" data-num="5" aria-label="Trou 2" autocomplete="off" spellcheck="false"></span></pre>
+  <div class="cell-f"><button type="button" class="primary" data-verif>Vérifier</button><button type="button" data-indice>Indice</button><span class="cell-msg" aria-live="polite"></span></div>
+  <ol class="hints" hidden>
+    <li>Avec 1 bit, on distingue 2 lettres. Avec 2 bits, on en distingue 4.</li>
+    <li>Trou 1 : cherche le plus petit nombre de bits pour 3 lettres.</li>
+    <li>Trou 2 : calcule d’abord bits_fixe = 12 × (trou 1).</li>
+    <li>Trou 2 : 12 × 2 = 24. Il reste à enlever 19.</li>
+  </ol>
+</div>
+
+<div class="box quest">
+<div class="tag"><span>Questions</span></div>
+<div class="qcm" data-qcm="a2_1" data-label="A2 · QCM 1" data-explain="Moins de bits pour les lettres fréquentes : c’est le principe du cours (p. 39).">
+  <p class="qq"><span class="q-n">2.1</span>Dans le tableau, quelle lettre a le code le plus court ?</p>
+  <div class="opts"><button type="button">La lettre la plus rare.</button><button type="button">La première lettre de l’alphabet.</button><button type="button" data-ok>La lettre la plus fréquente.</button></div>
+  <p class="qfb" aria-live="polite"></p>
+</div>
+<div class="qcm" data-qcm="a2_2" data-label="A2 · QCM 2" data-explain="Huffman regroupe d’abord les deux plus rares : elles sont côte à côte au fond de l’arbre (p. 39).">
+  <p class="qq"><span class="q-n">2.2</span>Choisis Huffman. Regarde les deux lettres les plus rares. Leurs codes…</p>
+  <div class="opts"><button type="button" data-ok>ont la même longueur.</button><button type="button">sont les plus courts.</button><button type="button">ont un seul bit.</button></div>
+  <p class="qfb" aria-live="polite"></p>
+</div>
+<p><span class="q-n">2.3</span>Pourquoi un code de longueur variable utilise-t-il moins de bits qu’un code fixe ?</p>
+<textarea class="answer short" data-q="a2_p" data-label="A2 · Phrase" aria-label="Réponse 2.3"></textarea>
+</div>
+
+<div class="box retenir"><div class="tag"><span>À retenir</span></div>
+<p class="big">Lettre fréquente = code court. Huffman donne le code le plus court possible, sans perte.</p></div>
+
+<!-- ═════════════ ATELIER 3 ═════════════ -->
+<h2 class="part" id="a3"><span class="pnum">3</span><span class="ptitle">JPEG et PNG : avec ou sans perte</span><span class="ptime">13–20 min · notebook 2.10 et 2.11</span></h2>
+<div class="kw"><p class="kw-h">Mots clés</p><dl>
+  <dt>Avec perte</dt><dd>on enlève des détails. On ne retrouve plus l’original exact.</dd>
+  <dt>Bloc 8 × 8</dt><dd>JPEG découpe l’image en carrés de 8 × 8 pixels.</dd>
+  <dt>Quantification</dt><dd>on divise chaque coefficient par un nombre, puis on arrondit. C’est là qu’on perd.</dd>
+</dl></div>
+
+<div class="box rappel">
+<div class="tag"><span>Rappel du cours<span class="sub">p. 20, 32, 41–47</span></span></div>
+<ul>
+  <li>JPEG est une compression <b>avec perte</b>. Il donne de forts taux de compression, sans dégradation visible. <span class="pg">(p. 32, 41)</span></li>
+  <li>Étapes : luminance / chrominance, <b>blocs 8 × 8</b>, DCT, quantification, codage RLE et Huffman. <span class="pg">(p. 42–51)</span></li>
+  <li>« L’étape de quantification est avec perte. » La DCT, elle, n’est pas avec perte. <span class="pg">(p. 47)</span></li>
+  <li>PNG : format compressé, 16 M couleurs, « concurrent libre du GIF ». <span class="pg">(p. 20)</span></li>
+</ul>
+<figure class="fig cours"><div class="figbody"><img src="assets/cours_p42_jpeg.png" width="597" height="403" loading="lazy" alt="Schéma des étapes JPEG : RGB vers YCbCr, blocs 8x8, DCT, quantification, zig-zag, RLE, Huffman."></div>
+<figcaption><b>Les étapes de la compression JPEG.</b><span class="credit">Figure : cours Techniques multimédia MATI 1, p. 42.</span></figcaption></figure>
+</div>
+
+<figure class="fig bench" data-act="a3"><div class="figbody">
+  <div class="ctrls">
+    <div class="cg"><span class="cl">Image</span><div class="seg" id="a3img"></div></div>
+    <div class="cg range"><span class="cl">Qualité JPEG <output id="a3qOut">75</output></span><input type="range" id="a3q" min="1" max="100" value="75" aria-label="Qualité JPEG"></div>
+    <label class="chk"><input type="checkbox" id="a3grid" checked>Grille 8 × 8</label>
+  </div>
+  <div class="jpgmain"><canvas id="a3main" width="800" height="533" aria-label="Image après compression JPEG. Clique pour choisir la zone du zoom."></canvas></div>
+  <div class="zooms">
+    <figure class="pane"><figcaption class="pane-h"><b>Original (zoom)</b><span class="ro">32 × 32 px</span></figcaption><canvas id="a3z0" width="256" height="256"></canvas></figure>
+    <figure class="pane"><figcaption class="pane-h"><b>JPEG (zoom)</b><span class="ro" id="a3zq">qualité 75</span></figcaption><canvas id="a3z1" width="256" height="256"></canvas></figure>
+  </div>
+  <div class="tablewrap"><table class="sizes"><thead><tr><th>Version</th><th class="r">Taille (octets)</th><th class="r">Rapport</th><th class="r">Écart max</th></tr></thead><tbody id="a3tab"></tbody></table></div>
+  <div class="subhead">Taille du fichier JPEG selon la qualité</div>
+  <canvas id="a3plot" class="plot" height="170" aria-label="Courbe taille du JPEG en fonction de la qualité"></canvas>
+  <div class="legend"><span><i style="background:#1d4f91"></i>JPEG</span><span><i style="background:#2c6a4a"></i>PNG (ne dépend pas de la qualité)</span><span><i class="sq" style="background:#a3243b"></i>ta qualité</span></div>
+  <p class="look"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="8" cy="8" r="2.2" fill="currentColor"/></svg><span><b class="lk">Regarde bien :</b>descends la qualité à 10. Dans le zoom JPEG, des carrés de 8 × 8 apparaissent. La taille chute. Pour PNG, l’écart max reste 0.</span></p>
+  </div>
+  <figcaption><b>Ton navigateur encode vraiment l’image en JPEG</b> à la qualité choisie, puis la relit. Clique sur l’image pour déplacer le zoom. Taille brute = largeur × hauteur × 3 octets. Rapport = taille brute ÷ taille du fichier. Écart max = plus grande différence entre un pixel relu et l’original (0 à 255). 1 Ko = 1 000 octets.<span class="credit" id="a3cred"></span></figcaption>
+</figure>
+
+<div class="cell" data-cell="a3">
+  <div class="cell-h"><span class="runic" aria-hidden="true"></span>Complète le code <span class="sub">taille brute et rapport de compression</span></div>
+<pre>largeur, hauteur = <span class="n">800</span>, <span class="n">533</span>
+taille_jpeg = <span class="n">52000</span>                         <span class="c"># octets, mesurés sur le fichier</span>
+taille_brute = largeur * hauteur * <input class="blank" style="--w:4ch" data-num="3" aria-label="Trou 1" autocomplete="off" spellcheck="false">     <span class="c"># R, V, B : 1 octet chacun</span>
+rapport = taille_brute / <input class="blank" style="--w:12ch" data-ok="taille_jpeg" aria-label="Trou 2" autocomplete="off" spellcheck="false">     <span class="c"># combien de fois plus petit ?</span></pre>
+  <div class="cell-f"><button type="button" class="primary" data-verif>Vérifier</button><button type="button" data-indice>Indice</button><span class="cell-msg" aria-live="polite"></span></div>
+  <ol class="hints" hidden>
+    <li>Un pixel couleur a combien de canaux ?</li>
+    <li>Trou 1 : pense à R, V et B.</li>
+    <li>Trou 2 : on divise par la taille du fichier compressé.</li>
+    <li>Trou 2 : c’est le nom de la variable de la ligne 2.</li>
+  </ol>
+</div>
+
+<div class="box quest">
+<div class="tag"><span>Questions</span></div>
+<div class="qcm" data-qcm="a3_1" data-label="A3 · QCM 1" data-explain="JPEG traite chaque bloc 8 × 8 à part. À basse qualité, on voit les bords des blocs.">
+  <p class="qq"><span class="q-n">3.1</span>Mets la qualité à 10. Que vois-tu dans le zoom JPEG ?</p>
+  <div class="opts"><button type="button">Une image plus nette.</button><button type="button" data-ok>Des carrés de 8 × 8 pixels.</button><button type="button">Aucun changement.</button></div>
+  <p class="qfb" aria-live="polite"></p>
+</div>
+<div class="qcm" data-qcm="a3_2" data-label="A3 · QCM 2" data-explain="Pour PNG, l’écart max vaut 0. Même à la qualité 100, JPEG garde un petit écart : il est avec perte.">
+  <p class="qq"><span class="q-n">3.2</span>Quel format redonne exactement les mêmes pixels ?</p>
+  <div class="opts"><button type="button">JPEG à la qualité 100.</button><button type="button">Les deux.</button><button type="button" data-ok>PNG.</button></div>
+  <p class="qfb" aria-live="polite"></p>
+</div>
+<p><span class="q-n">3.3</span>Quelle étape du JPEG crée la perte ? Dis ce qu’elle fait, en une phrase.</p>
+<textarea class="answer short" data-q="a3_p" data-label="A3 · Phrase" aria-label="Réponse 3.3"></textarea>
+</div>
+
+<div class="box retenir"><div class="tag"><span>À retenir</span></div>
+<p class="big">JPEG perd des détails (quantification) mais gagne beaucoup de place. PNG garde tout.</p></div>
+
+<!-- ═════════════════════ CHAPITRE III ═════════════════════ -->
+<h2 class="chap" id="ch3"><span class="cnum">III</span><span class="clab">Chapitre III du cours</span><span class="ctitle">Traitement du signal numérique : le son</span><span class="cdesc">Ateliers 4 à 6 · 19 minutes · cours p. 53–76</span></h2>
+
+<!-- ═════════════ ATELIER 4 ═════════════ -->
+<h2 class="part" id="a4"><span class="pnum">4</span><span class="ptitle">Le son : période et fréquence</span><span class="ptime">20–26 min · notebook 3.1 à 3.3</span></h2>
+<div class="kw"><p class="kw-h">Mots clés</p><dl>
+  <dt>Période T</dt><dd>durée d’un motif qui se répète, en secondes.</dd>
+  <dt>Fréquence f</dt><dd>nombre de périodes par seconde, en hertz (Hz).</dd>
+  <dt>Forme d’onde</dt><dd>l’amplitude du son en fonction du temps.</dd>
+</dl></div>
+
+<div class="box rappel">
+<div class="tag"><span>Rappel du cours<span class="sub">p. 56–58</span></span></div>
+<ul>
+  <li>Le son est une vibration de l’air. L’oreille entend de 20 à 20 000 Hz. <span class="pg">(p. 56)</span></li>
+  <li>La fréquence est l’inverse de la période : <b>f = 1/T</b>. <span class="pg">(p. 57)</span></li>
+  <li>Plus la période est petite, plus la fréquence est grande. <span class="pg">(p. 57)</span></li>
+</ul>
+<figure class="fig cours"><div class="figbody"><img src="assets/cours_p57_periode.png" width="684" height="397" loading="lazy" alt="Sinusoïde de fréquence 4 Hz : la période vaut 0,25 s ; f = 1/T."></div>
+<figcaption><b>Période et fréquence : 4 périodes en 1 s, donc f = 4 Hz et T = 0,25 s.</b><span class="credit">Figure : cours Techniques multimédia MATI 1, p. 57.</span></figcaption></figure>
+</div>
+
+<figure class="fig bench" data-act="a4"><div class="figbody">
+  <div class="ctrls">
+    <div class="cg"><span class="cl">Écouter (2 s)</span><div class="row-btns"><button type="button" class="play" id="a4p440">440 Hz</button> <button type="button" class="play" id="a4p880">880 Hz</button></div></div>
+    <div class="cg"><span class="cl">Courbe affichée</span><div class="seg" id="a4which"></div></div>
+  </div>
+  <canvas id="a4plot" class="plot" height="230" aria-label="Forme d’onde sur 10 millisecondes, avec deux marqueurs A et B"></canvas>
+  <div class="ctrls after">
+    <div class="cg range"><span class="cl">Marqueur A <output id="a4AOut"></output></span><input type="range" id="a4A" min="0" max="10" step="0.01" value="1" aria-label="Position du marqueur A en millisecondes"></div>
+    <div class="cg range"><span class="cl">Marqueur B <output id="a4BOut"></output></span><input type="range" id="a4B" min="0" max="10" step="0.01" value="4" aria-label="Position du marqueur B en millisecondes"></div>
+  </div>
+  <div class="readout" id="a4ro" aria-live="polite"></div>
+  <p class="look"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="8" cy="8" r="2.2" fill="currentColor"/></svg><span><b class="lk">Regarde bien :</b>place A et B sur deux sommets voisins. Pour 880 Hz, les sommets sont 2 fois plus serrés : la période est 2 fois plus courte.</span></p>
+  </div>
+  <figcaption><b>Mesurer une période.</b> 10 millisecondes des fichiers 09_son_440Hz.wav et 10_son_880Hz.wav (Fe = 22 050 Hz, 16 bits, mono), prises à partir de t = 0,5 s. Axe vertical : l’amplitude. Glisse les traits A et B sur la courbe, ou utilise les curseurs.</figcaption>
+</figure>
+
+<div class="cell" data-cell="a4">
+  <div class="cell-h"><span class="runic" aria-hidden="true"></span>Complète le code <span class="sub">période du son de 880 Hz</span></div>
+<pre>f = <span class="n">880</span>                       <span class="c"># fréquence du son (Hz)</span>
+T = <input class="blank" style="--w:4ch" data-num="1" aria-label="Trou 1" autocomplete="off" spellcheck="false"> / f                <span class="c"># période en secondes (f = 1/T)</span>
+print(round(T * <span class="n">1000</span>, <span class="n">2</span>))     <span class="c"># en millisecondes : affiche <input class="blank" style="--w:6ch" data-num="1.14" data-tol="0.01" aria-label="Trou 2" autocomplete="off" spellcheck="false"></span></pre>
+  <div class="cell-f"><button type="button" class="primary" data-verif>Vérifier</button><button type="button" data-indice>Indice</button><span class="cell-msg" aria-live="polite"></span></div>
+  <ol class="hints" hidden>
+    <li>Relis la formule du cours : f = 1/T.</li>
+    <li>Trou 1 : si f = 1/T, alors T = ? / f.</li>
+    <li>Trou 2 : 1 / 880 = 0,001136 seconde.</li>
+    <li>Trou 2 : multiplie par 1000, puis garde 2 chiffres après la virgule.</li>
+  </ol>
+</div>
+
+<div class="box quest">
+<div class="tag"><span>Questions</span></div>
+<div class="qcm" data-qcm="a4_1" data-label="A4 · QCM 1" data-explain="La fréquence double, donc T = 1/f est divisée par 2.">
+  <p class="qq"><span class="q-n">4.1</span>Compare les deux courbes. La période du son de 880 Hz est…</p>
+  <div class="opts"><button type="button" data-ok>2 fois plus courte.</button><button type="button">2 fois plus longue.</button><button type="button">la même.</button></div>
+  <p class="qfb" aria-live="polite"></p>
+</div>
+<div class="qcm" data-qcm="a4_2" data-label="A4 · QCM 2" data-explain="Plus la fréquence est haute, plus le son est aigu.">
+  <p class="qq"><span class="q-n">4.2</span>Écoute les deux sons. Lequel est le plus aigu ?</p>
+  <div class="opts"><button type="button">440 Hz.</button><button type="button" data-ok>880 Hz.</button><button type="button">Ils sont pareils.</button></div>
+  <p class="qfb" aria-live="polite"></p>
+</div>
+<p><span class="q-n">4.3</span>Écris ta mesure pour le son de 440 Hz : T = … ms, donc f = … Hz.</p>
+<textarea class="answer short" data-q="a4_p" data-label="A4 · Phrase" aria-label="Réponse 4.3"></textarea>
+</div>
+
+<div class="box retenir"><div class="tag"><span>À retenir</span></div>
+<p class="big">f = 1/T. Période courte = fréquence haute = son aigu.</p></div>
+
+<!-- ═════════════ ATELIER 5 ═════════════ -->
+<h2 class="part" id="a5"><span class="pnum">5</span><span class="ptitle">Échantillonner : le théorème de Nyquist-Shannon</span><span class="ptime">26–32 min · notebook 3.5</span></h2>
+<div class="kw"><p class="kw-h">Mots clés</p><dl>
+  <dt>Échantillonnage</dt><dd>on mesure le signal à intervalles réguliers.</dd>
+  <dt>Fe</dt><dd>fréquence d’échantillonnage : nombre de mesures par seconde. Te = 1/Fe.</dd>
+  <dt>Repliement</dt><dd>(aliasing) Fe trop faible : on reconstruit une autre fréquence, plus basse.</dd>
+</dl></div>
+
+<div class="box rappel">
+<div class="tag"><span>Rappel du cours<span class="sub">p. 60–71</span></span></div>
+<ul>
+  <li>Échantillonner, c’est passer d’un temps continu à une suite de valeurs, mesurées tous les Te = 1/Fe. <span class="pg">(p. 60, 63)</span></li>
+  <li>Nyquist-Shannon : <b>Fe ≥ 2 × la fréquence maximale</b> du signal. <span class="pg">(p. 65)</span></li>
+  <li>Si Fe est trop faible : repliement. Avec Fe = 4F/3, on reconstruit une sinusoïde de fréquence F/3. <span class="pg">(p. 69)</span></li>
+  <li>CD : Fe = 44 100 Hz, donc Fmax &lt; 22 050 Hz. Parole : Fe = 8 000 Hz. <span class="pg">(p. 69)</span></li>
+</ul>
+<figure class="fig cours"><div class="figbody"><img src="assets/cours_p69_repliement.png" width="702" height="392" loading="lazy" alt="Repliement : signal rouge de fréquence F échantillonné à Fe = 4F/3 ; la sinusoïde verte de fréquence F/3 passe par les mêmes échantillons."></div>
+<figcaption><b>Repliement : le signal rouge (F) et la sinusoïde verte (F/3) passent par les mêmes échantillons.</b><span class="credit">Figure : cours Techniques multimédia MATI 1, p. 69.</span></figcaption></figure>
+</div>
+
+<figure class="fig bench" data-act="a5"><div class="figbody">
+  <div class="ctrls">
+    <div class="cg"><span class="cl">Signal f</span><div class="seg" id="a5f"></div></div>
+    <div class="cg range"><span class="cl">Fe <output id="a5feOut"></output></span><input type="range" id="a5fe" min="300" max="8000" step="1" value="5000" aria-label="Fréquence d’échantillonnage Fe en hertz"></div>
+  </div>
+  <div class="ctrls"><div class="cg"><span class="cl">Raccourcis</span><div class="row-btns"><button type="button" class="small" id="a5c1">Fe = 4F/3 (cours)</button> <button type="button" class="small" id="a5c2">Fe = 2 × f</button> <button type="button" class="small" id="a5c3">Fe = 900 Hz</button></div></div></div>
+  <canvas id="a5plot" class="plot" height="230" aria-label="Signal, échantillons et signal reconstruit sur 10 millisecondes"></canvas>
+  <div class="legend"><span><i style="background:#b9c0c9"></i>signal de départ</span><span><i class="sq" style="background:#1d4f91"></i>échantillons</span><span id="a5leg"><i style="background:#2c6a4a"></i>signal reconstruit</span></div>
+  <div class="ctrls after"><div class="cg"><span class="cl">Écouter (1 s)</span><div class="row-btns"><button type="button" class="play" id="a5pO">Signal de départ</button> <button type="button" class="play" id="a5pR">Signal reconstruit</button></div></div></div>
+  <div class="readout" id="a5ro" aria-live="polite"></div>
+  <p class="look"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="8" cy="8" r="2.2" fill="currentColor"/></svg><span><b class="lk">Regarde bien :</b>baisse Fe sous 2 × f. Les points dessinent alors une sinusoïde plus lente (en rouge). C’est le repliement. Écoute : le son reconstruit devient plus grave.</span></p>
+  </div>
+  <figcaption><b>Échantillonner un son pur sur 10 ms.</b> Le signal reconstruit est la sinusoïde la plus lente qui passe par tous les points. Sa fréquence vaut |f − k × Fe|, où k est l’entier le plus proche de f / Fe. Le bouton « Signal reconstruit » joue cette sinusoïde.</figcaption>
+</figure>
+
+<div class="cell" data-cell="a5">
+  <div class="cell-h"><span class="runic" aria-hidden="true"></span>Complète le code <span class="sub">Fe minimale pour la voix (p. 70)</span></div>
+<pre>f_max = <span class="n">4000</span>                  <span class="c"># voix : fréquences jusqu'à 4000 Hz</span>
+Fe_min = <input class="blank" style="--w:4ch" data-num="2" aria-label="Trou 1" autocomplete="off" spellcheck="false"> * f_max         <span class="c"># condition de Nyquist</span>
+print(Fe_min)                 <span class="c"># affiche <input class="blank" style="--w:6ch" data-num="8000" aria-label="Trou 2" autocomplete="off" spellcheck="false"></span></pre>
+  <div class="cell-f"><button type="button" class="primary" data-verif>Vérifier</button><button type="button" data-indice>Indice</button><span class="cell-msg" aria-live="polite"></span></div>
+  <ol class="hints" hidden>
+    <li>Relis le théorème de Nyquist-Shannon dans le rappel.</li>
+    <li>Trou 1 : Fe doit valoir au moins le double de f_max.</li>
+    <li>Trou 2 : calcule (trou 1) × 4000.</li>
+    <li>Trou 2 : c’est la fréquence d’échantillonnage de la parole (p. 69).</li>
+  </ol>
+</div>
+
+<div class="box quest">
+<div class="tag"><span>Questions</span></div>
+<div class="qcm" data-qcm="a5_1" data-label="A5 · QCM 1" data-explain="900 &lt; 2 × 700 = 1 400 : repliement. On reconstruit |700 − 900| = 200 Hz.">
+  <p class="qq"><span class="q-n">5.1</span>Signal 700 Hz, Fe = 900 Hz. Que dessinent les points ?</p>
+  <div class="opts"><button type="button">Le même signal, à 700 Hz.</button><button type="button" data-ok>Une sinusoïde plus lente : 200 Hz.</button><button type="button">Une sinusoïde plus rapide.</button></div>
+  <p class="qfb" aria-live="polite"></p>
+</div>
+<div class="qcm" data-qcm="a5_2" data-label="A5 · QCM 2" data-explain="Fmax &lt; Fe / 2 = 22 050 Hz (p. 69). L’oreille va jusqu’à 20 000 Hz : c’est assez.">
+  <p class="qq"><span class="q-n">5.2</span>Le CD utilise Fe = 44 100 Hz. Quelle fréquence maximale peut-il reproduire ?</p>
+  <div class="opts"><button type="button">44 100 Hz.</button><button type="button">88 200 Hz.</button><button type="button" data-ok>22 050 Hz.</button></div>
+  <p class="qfb" aria-live="polite"></p>
+</div>
+<p><span class="q-n">5.3</span>Pourquoi faut-il Fe ≥ 2 × fmax ? Explique avec ce que tu vois sur le graphique.</p>
+<textarea class="answer short" data-q="a5_p" data-label="A5 · Phrase" aria-label="Réponse 5.3"></textarea>
+</div>
+
+<div class="box retenir"><div class="tag"><span>À retenir</span></div>
+<p class="big">Fe ≥ 2 × fmax. Sinon, le son reconstruit est faux : c’est le repliement.</p></div>
+
+<!-- ═════════════ ATELIER 6 ═════════════ -->
+<h2 class="part" id="a6"><span class="pnum">6</span><span class="ptitle">Quantifier et calculer le débit</span><span class="ptime">32–39 min · notebook 3.4 et 3.6</span></h2>
+<div class="kw"><p class="kw-h">Mots clés</p><dl>
+  <dt>Quantification</dt><dd>on arrondit chaque échantillon au niveau permis le plus proche.</dd>
+  <dt>Nombre de bits Q</dt><dd>Q bits donnent 2<sup>Q</sup> niveaux.</dd>
+  <dt>Débit</dt><dd>nombre de bits par seconde (bit/s).</dd>
+</dl></div>
+
+<div class="box rappel">
+<div class="tag"><span>Rappel du cours<span class="sub">p. 72–76</span></span></div>
+<ul>
+  <li>Quantification : amplitude continue → amplitude discrète. Sa précision est donnée par un nombre de bits. <span class="pg">(p. 72)</span></li>
+  <li>L’erreur de quantification est un signal indésirable ajouté au son. Environ 6 dB de qualité par bit. <span class="pg">(p. 73–74)</span></li>
+  <li>Plus de bits : meilleure qualité, mais plus de données (8 bits ; CD : 16 bits). <span class="pg">(p. 74)</span></li>
+  <li>Taille d’un fichier son : <b>L = Fe · Q · P · T</b> bits. P = nombre de canaux, T = durée en s. <span class="pg">(p. 76)</span></li>
+</ul>
+<figure class="fig cours"><div class="figbody"><img src="assets/cours_p73_quantification.png" width="720" height="338" loading="lazy" alt="Erreur de quantification : avec peu de bits, les niveaux sont espacés et l’erreur est grande ; avec beaucoup de bits, elle est petite."></div>
+<figcaption><b>Erreur de quantification : peu de bits (à gauche), beaucoup de bits (à droite).</b><span class="credit">Figure : cours Techniques multimédia MATI 1, p. 73.</span></figcaption></figure>
+</div>
+
+<figure class="fig bench" data-act="a6"><div class="figbody">
+  <div class="ctrls">
+    <div class="cg range"><span class="cl">Nombre de bits Q <output id="a6qOut">3</output></span><input type="range" id="a6q" min="1" max="16" value="3" aria-label="Nombre de bits de quantification"></div>
+    <div class="cg"><span class="cl">Écouter la voix (7 s)</span><div class="row-btns"><button type="button" class="play" id="a6pQ">Sur Q bits</button> <button type="button" class="play" id="a6pO">Originale (16 bits)</button></div></div>
+  </div>
+  <canvas id="a6plot" class="plot" height="250" aria-label="Sinusoïde, version quantifiée en escalier et erreur de quantification"></canvas>
+  <div class="legend"><span><i style="background:#b9c0c9"></i>signal</span><span><i style="background:#1d4f91"></i>signal quantifié (escalier)</span><span><i style="background:#a3243b"></i>erreur = signal − quantifié</span></div>
+  <div class="readout" id="a6ro" aria-live="polite"></div>
+  <div class="subhead">Débit et taille de la voix (fichier 11_voix_exemple.wav)</div>
+  <div class="tablewrap"><table class="sizes"><tbody id="a6deb"></tbody></table></div>
+  <p class="look"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="8" cy="8" r="2.2" fill="currentColor"/></svg><span><b class="lk">Regarde bien :</b>avec peu de bits, l’escalier est grossier et l’erreur rouge est grande. Écoute : on entend un souffle. Mais le débit baisse.</span></p>
+  </div>
+  <figcaption><b>Quantifier sur Q bits.</b> En haut : un son pur de 200 Hz, échantillonné à 22 050 Hz, sur 10 ms. Chaque échantillon est arrondi à l’un des 2<sup>Q</sup> niveaux, régulièrement placés entre −1 et +1. Le bouton « Sur Q bits » joue la vraie voix, quantifiée de la même façon.</figcaption>
+</figure>
+
+<div class="cell" data-cell="a6">
+  <div class="cell-h"><span class="runic" aria-hidden="true"></span>Complète le code <span class="sub">niveaux et débit de la voix</span></div>
+<pre>niveaux = <span class="n">2</span> ** <input class="blank" style="--w:4ch" data-num="3" aria-label="Trou 1" autocomplete="off" spellcheck="false">                <span class="c"># 3 bits donnent 8 niveaux</span>
+debit = <span class="n">22050</span> * <span class="n">16</span> * <input class="blank" style="--w:4ch" data-num="1" aria-label="Trou 2" autocomplete="off" spellcheck="false">          <span class="c"># Fe × Q × P : voix mono, en bit/s</span>
+print(niveaux, debit)              <span class="c"># affiche 8 352800</span></pre>
+  <div class="cell-f"><button type="button" class="primary" data-verif>Vérifier</button><button type="button" data-indice>Indice</button><span class="cell-msg" aria-live="polite"></span></div>
+  <ol class="hints" hidden>
+    <li>Q bits donnent 2<sup>Q</sup> niveaux.</li>
+    <li>Trou 1 : 2 à la puissance combien donne 8 ?</li>
+    <li>Trou 2 : P est le nombre de canaux.</li>
+    <li>Trou 2 : mono veut dire un seul canal.</li>
+  </ol>
+</div>
+
+<div class="box quest">
+<div class="tag"><span>Questions</span></div>
+<div class="qcm" data-qcm="a6_1" data-label="A6 · QCM 1" data-explain="2² = 4 niveaux.">
+  <p class="qq"><span class="q-n">6.1</span>Mets Q = 2 bits. Combien de niveaux a l’escalier ?</p>
+  <div class="opts"><button type="button">2</button><button type="button" data-ok>4</button><button type="button">8</button></div>
+  <p class="qfb" aria-live="polite"></p>
+</div>
+<div class="qcm" data-qcm="a6_2" data-label="A6 · QCM 2" data-explain="Débit = Fe × Q × P. Si Q double, le débit double.">
+  <p class="qq"><span class="q-n">6.2</span>Passe de Q = 8 à Q = 16 bits. Le débit de la voix…</p>
+  <div class="opts"><button type="button" data-ok>double.</button><button type="button">ne change pas.</button><button type="button">est divisé par 2.</button></div>
+  <p class="qfb" aria-live="polite"></p>
+</div>
+<p><span class="q-n">6.3</span>Écoute la voix sur 2 bits, puis l’originale. Qu’entends-tu ? Pourquoi ?</p>
+<textarea class="answer short" data-q="a6_p" data-label="A6 · Phrase" aria-label="Réponse 6.3"></textarea>
+</div>
+
+<div class="box retenir"><div class="tag"><span>À retenir</span></div>
+<p class="big">Q bits = 2<sup>Q</sup> niveaux. Débit = Fe × Q × P. Plus de bits : meilleur son, mais fichier plus gros.</p></div>
+
+<!-- ═════════════════════ CHAPITRE IV ═════════════════════ -->
+<h2 class="chap" id="ch4"><span class="cnum">IV</span><span class="clab">Chapitre IV du cours</span><span class="ctitle">La vidéo</span><span class="cdesc">Atelier 7 · 6 minutes · cours p. 77–82</span></h2>
+
+<!-- ═════════════ ATELIER 7 ═════════════ -->
+<h2 class="part" id="a7"><span class="pnum">7</span><span class="ptitle">La vidéo : des images et un débit</span><span class="ptime">39–45 min · notebook 4.1 à 4.3</span></h2>
+<div class="kw"><p class="kw-h">Mots clés</p><dl>
+  <dt>Image (frame)</dt><dd>une photo fixe de la vidéo.</dd>
+  <dt>Cadence (fps)</dt><dd>nombre d’images par seconde.</dd>
+  <dt>Débit brut</dt><dd>octets par seconde, sans compression.</dd>
+</dl></div>
+
+<div class="box rappel">
+<div class="tag"><span>Rappel du cours<span class="sub">p. 77–82</span></span></div>
+<ul>
+  <li>Une vidéo est une succession d’images, à une certaine cadence : 25 par seconde en Europe, 30 aux USA. <span class="pg">(p. 77)</span></li>
+  <li><b>Débit = taille d’une image × nombre d’images par seconde.</b> <span class="pg">(p. 79)</span></li>
+  <li>Exemple : 640 × 480 en 24 bits, à 30 images/s : 900 Ko × 30 = 27 Mo/s. <span class="pg">(p. 80)</span></li>
+  <li>MPEG compresse avec perte : il supprime ce qui ne bouge pas d’une image à l’autre. <span class="pg">(p. 82)</span></li>
+</ul>
+</div>
+
+<figure class="fig bench" data-act="a7"><div class="figbody">
+  <div class="vid2">
+    <figure class="pane"><figcaption class="pane-h"><b>La vidéo</b><span class="ro">clique sur lecture</span></figcaption><video id="a7vid" controls playsinline preload="none" aria-label="Vidéo du TP"></video></figure>
+    <figure class="pane"><figcaption class="pane-h"><b>Image extraite</b><span class="ro" id="a7lab">image n° 0</span></figcaption><canvas id="a7cv" width="480" height="270" aria-label="Image extraite de la vidéo"></canvas></figure>
+  </div>
+  <div class="ctrls after">
+    <div class="cg range"><span class="cl">Image n° <output id="a7tOut">0</output></span><input type="range" id="a7t" min="0" max="243" value="0" aria-label="Numéro de l’image à extraire"></div>
+    <div class="cg"><span class="cl">Image par image</span><div class="row-btns"><button type="button" class="small" id="a7prev">Précédente</button> <button type="button" class="small" id="a7next">Suivante</button></div></div>
+  </div>
+  <div class="subhead">Propriétés du fichier video.mp4</div>
+  <div class="tablewrap"><table class="sizes"><tbody id="a7props"></tbody></table></div>
+  <div class="subhead">Volume brut (sans compression) et fichier MP4</div>
+  <div class="tablewrap"><table class="sizes"><tbody id="a7calc"></tbody></table></div>
+  <div class="bars" id="a7bars"></div>
+  <p class="look"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="8" cy="8" r="2.2" fill="currentColor"/></svg><span><b class="lk">Regarde bien :</b>la barre rouge du MP4 est presque invisible à côté de la vidéo brute. Le MP4 est environ 360 fois plus petit.</span></p>
+  </div>
+  <figcaption><b>Une vidéo = une suite d’images.</b> Bouge le curseur : la page extrait l’image n° i, affichée à l’instant i / 30 s. Résolution et durée sont lues par ton navigateur. Cadence et nombre d’images : mesurés avec ffprobe. 1 Mo = 1 000 000 octets.<span class="credit">Vidéo : fichier « video (online-video-cutter.com).mp4 » du dossier du TP (H.264, 1920 × 1080, 30 images/s).</span></figcaption>
+</figure>
+
+<div class="cell" data-cell="a7">
+  <div class="cell-h"><span class="runic" aria-hidden="true"></span>Complète le code <span class="sub">débit brut de la vidéo</span></div>
+<pre>taille_image = <span class="n">1920</span> * <span class="n">1080</span> * <input class="blank" style="--w:4ch" data-num="3" aria-label="Trou 1" autocomplete="off" spellcheck="false">     <span class="c"># 24 bits = 3 octets par pixel</span>
+debit = taille_image * <input class="blank" style="--w:4ch" data-num="30" aria-label="Trou 2" autocomplete="off" spellcheck="false">             <span class="c"># images par seconde (p. 79)</span>
+volume = debit * <span class="n">8.13</span>                   <span class="c"># octets pour toute la vidéo</span></pre>
+  <div class="cell-f"><button type="button" class="primary" data-verif>Vérifier</button><button type="button" data-indice>Indice</button><span class="cell-msg" aria-live="polite"></span></div>
+  <ol class="hints" hidden>
+    <li>Regarde le tableau des propriétés de la vidéo.</li>
+    <li>Trou 1 : 24 bits font combien d’octets ? (1 octet = 8 bits)</li>
+    <li>Trou 2 : c’est la cadence de la vidéo.</li>
+    <li>Trou 2 : lis la ligne « Cadence » du tableau.</li>
+  </ol>
+</div>
+
+<div class="box quest">
+<div class="tag"><span>Questions</span></div>
+<div class="qcm" data-qcm="a7_1" data-label="A7 · QCM 1" data-explain="La cadence de cette vidéo est de 30 images par seconde.">
+  <p class="qq"><span class="q-n">7.1</span>Combien d’images y a-t-il dans 1 seconde de cette vidéo ?</p>
+  <div class="opts"><button type="button">8</button><button type="button" data-ok>30</button><button type="button">1 080</button></div>
+  <p class="qfb" aria-live="polite"></p>
+</div>
+<div class="qcm" data-qcm="a7_2" data-label="A7 · QCM 2" data-explain="1 517 875 200 ÷ 4 181 406 ≈ 363.">
+  <p class="qq"><span class="q-n">7.2</span>Le fichier MP4 est environ combien de fois plus petit que la vidéo brute ?</p>
+  <div class="opts"><button type="button">Environ 3 fois.</button><button type="button">Environ 36 fois.</button><button type="button" data-ok>Environ 360 fois.</button></div>
+  <p class="qfb" aria-live="polite"></p>
+</div>
+<p><span class="q-n">7.3</span>Pourquoi le MP4 est-il beaucoup plus petit que la vidéo brute ?</p>
+<textarea class="answer short" data-q="a7_p" data-label="A7 · Phrase" aria-label="Réponse 7.3"></textarea>
+</div>
+
+<div class="box retenir"><div class="tag"><span>À retenir</span></div>
+<p class="big">Débit brut = taille d’une image × images par seconde. Sans compression, une vidéo HD est énorme.</p></div>
+
+<!-- ═════════════ BILAN ═════════════ -->
+<h2 class="part plain" id="bilan"><span class="ptitle">Bilan : qui fait quoi ?</span></h2>
+<div class="tablewrap"><table class="bilan">
+  <tr><th>Technique</th><th>Ce qu’elle fait</th><th>Atelier</th></tr>
+  <tr><td>RLE</td><td>Remplace n valeurs identiques par le couple (n, v). Sans perte. Bon sur les zones unies, mauvais sur le bruit.</td><td>1</td></tr>
+  <tr><td>Huffman, Shannon-Fano</td><td>Donne un code court aux symboles fréquents. Sans perte. Huffman est optimal.</td><td>2</td></tr>
+  <tr><td>JPEG</td><td>Blocs 8 × 8, DCT, quantification. Avec perte, très léger pour les photos.</td><td>3</td></tr>
+  <tr><td>PNG</td><td>Format compressé qui redonne exactement les pixels (écart 0).</td><td>3</td></tr>
+  <tr><td>Fe</td><td>Nombre d’échantillons par seconde. Il faut Fe ≥ 2 × fmax, sinon repliement.</td><td>5</td></tr>
+  <tr><td>Bits Q</td><td>2<sup>Q</sup> niveaux. Peu de bits : grosse erreur de quantification.</td><td>6</td></tr>
+  <tr><td>Débit audio</td><td>Fe × Q × P bits par seconde ; taille L = Fe · Q · P · T.</td><td>6</td></tr>
+  <tr><td>Compression vidéo</td><td>MPEG / MP4 : enlève ce qui ne change pas entre les images. Avec perte. Débit brut = taille d’une image × fps.</td><td>7</td></tr>
+</table></div>
+
+<!-- ═════════════ À RENDRE ═════════════ -->
+<h2 class="part plain" id="rendre"><span class="ptitle">Travail à rendre</span></h2>
+<ul class="checklist">
+  <li id="ckAct"><span class="bx" aria-hidden="true"></span><span>Les 7 expériences ont été manipulées.<span class="det"></span></span></li>
+  <li id="ckCode"><span class="bx" aria-hidden="true"></span><span>Les 14 trous de code sont remplis.<span class="det"></span></span></li>
+  <li id="ckQcm"><span class="bx" aria-hidden="true"></span><span>Les 14 QCM ont une réponse.<span class="det"></span></span></li>
+  <li id="ckRep"><span class="bx" aria-hidden="true"></span><span>Les 7 phrases sont écrites.<span class="det"></span></span></li>
+</ul>
+<div class="sendpanel">
+  <p class="ident"><span id="identLine"></span> <button type="button" class="linkish" data-action="identite">Modifier</button></p>
+  <div class="row"><button type="button" class="primary" data-action="envoyer">Envoyer mes réponses</button><button type="button" data-action="exporter">Télécharger (.txt)</button></div>
+  <p id="sendBox">Tes réponses, ton score automatique et la liste des ateliers manipulés sont envoyés à l’enseignant. Tu peux renvoyer autant de fois que tu veux : seul le dernier envoi compte.</p>
+</div>
+
+</article>
+</div>
+</main>
+<footer><a class="backlink" href="../">← TP Traitement d’images</a><br>Tous les calculs sont faits dans ton navigateur, en JavaScript, sans bibliothèque. L’encodage JPEG et PNG est celui du navigateur. Médias : fichiers du dossier Tech_Multimedia_MATI1 du TP (photo réduite à 800 pixels de large). Figures du cours : cours Techniques multimédia MATI 1, Mohamed Othmani, chapitres II à IV.</footer>
+<script id="logic">
+/* ═════════ Techniques multimédia : fonctions pures (aucune dépendance) ═════════
+   Formules et méthodes du cours. Ce bloc est aussi chargé par les tests Node (module.exports). */
+(function (root) {
+'use strict';
+const L = {};
+
+/* ── RLE (p. 33) : une suite de n valeurs identiques v devient le couple (n, v) ── */
+L.rleEncode = function (seq) {
+  const out = [];
+  for (const v of seq) {
+    const d = out[out.length - 1];
+    if (d && d[1] === v) d[0]++; else out.push([1, v]);
+  }
+  return out;
+};
+L.rleDecode = function (code) {
+  const s = [];
+  code.forEach(([n, v]) => { for (let i = 0; i < n; i++) s.push(v); });
+  return s;
+};
+L.rleOctets = code => 2 * code.length;              // 1 couple = 2 octets (p. 33)
+
+/* Luminance (p. 43) : Y = 0,299 R + 0,587 V + 0,114 B */
+L.luminance = (r, g, b) => 0.299 * r + 0.587 * g + 0.114 * b;
+/* Une ligne d'image en noir (0) et blanc (1) : blanc si Y >= 128 */
+L.ligneBinaire = function (rgba, w, y) {
+  const out = new Array(w);
+  for (let x = 0; x < w; x++) { const i = (y * w + x) * 4; out[x] = L.luminance(rgba[i], rgba[i + 1], rgba[i + 2]) >= 128 ? 1 : 0; }
+  return out;
+};
+
+/* ── Fréquences d'un mot : triées par fréquence décroissante, puis par ordre alphabétique ── */
+L.frequences = function (mot) {
+  const m = new Map();
+  for (const c of mot) m.set(c, (m.get(c) || 0) + 1);
+  return [...m].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0)).map(([s, w]) => ({s, w}));
+};
+
+/* ── Shannon-Fano (p. 34) : trier, couper en deux groupes de sommes les plus proches,
+      0 au premier groupe, 1 au second, recommencer jusqu'aux singletons ── */
+L.shannonFano = function (items) {
+  const tri = items.map((it, i) => ({s: it.s, w: it.w, i})).sort((a, b) => b.w - a.w || a.i - b.i);
+  const codes = {};
+  function rec(g, prefixe) {
+    const node = {w: g.reduce((a, b) => a + b.w, 0)};
+    if (g.length === 1) { node.s = g[0].s; codes[g[0].s] = prefixe || '0'; return node; }
+    let acc = 0, best = 1, bd = Infinity;
+    for (let i = 1; i < g.length; i++) {
+      acc += g[i - 1].w;
+      const d = Math.abs(node.w - 2 * acc);          // différence entre les deux groupes
+      if (d < bd) { bd = d; best = i; }
+    }
+    node.c = [rec(g.slice(0, best), prefixe + '0'), rec(g.slice(best), prefixe + '1')];
+    return node;
+  }
+  const tree = rec(tri, '');
+  return {codes, tree};
+};
+
+/* ── Huffman (p. 40) : fusionner les deux nœuds les moins probables, recommencer.
+      Égalités : on prend en priorité les nœuds les plus récents (comme l'exemple du cours).
+      Branche 0 : le nœud le plus lourd (égalité : le plus ancien). Donne les codes du cours p. 40. ── */
+L.huffman = function (items) {
+  let nodes = items.map((it, i) => ({s: it.s, w: it.w, idx: i}));
+  if (nodes.length === 1) return {codes: {[items[0].s]: '0'}, tree: nodes[0]};
+  let k = nodes.length;
+  while (nodes.length > 1) {
+    nodes.sort((a, b) => a.w - b.w || b.idx - a.idx);
+    const x = nodes.shift(), y = nodes.shift();
+    const xFirst = x.w > y.w || (x.w === y.w && x.idx < y.idx);
+    nodes.push({w: x.w + y.w, idx: k++, c: xFirst ? [x, y] : [y, x]});
+  }
+  const codes = {};
+  (function walk(n, p) { if (n.c) { walk(n.c[0], p + '0'); walk(n.c[1], p + '1'); } else codes[n.s] = p || '0'; })(nodes[0], '');
+  return {codes, tree: nodes[0]};
+};
+L.totalBits = (items, codes) => items.reduce((a, it) => a + it.w * codes[it.s].length, 0);
+L.bitsFixes = k => Math.max(1, Math.ceil(Math.log2(k)));     // code de longueur fixe pour k symboles
+
+/* ── Échantillonnage (p. 65, 69) ── */
+L.nyquistOk = (f, fe) => fe >= 2 * f;
+L.repliementK = (f, fe) => Math.round(f / fe);
+L.frequenceReconstruite = (f, fe) => Math.abs(f - fe * Math.round(f / fe));   // |f − k·Fe|
+
+/* ── Quantification (p. 72–74) : 2^Q niveaux répartis de −1 à +1 ── */
+L.niveaux = q => Math.pow(2, q);
+L.quantifier = function (s, n) {
+  const v = Math.max(-1, Math.min(1, s));
+  return Math.round((v + 1) / 2 * (n - 1)) / (n - 1) * 2 - 1;
+};
+L.pas = n => 2 / (n - 1);
+
+/* ── Débit et taille d'un son (p. 76) : L = Fe · Q · P · T ── */
+L.debitAudio = (fe, q, p) => fe * q * p;
+L.tailleAudioBits = (fe, q, p, t) => fe * q * p * t;
+
+/* ── Vidéo (p. 79–81) : débit = taille d'une image × images par seconde ── */
+L.tailleImage = (w, h, octets) => w * h * (octets || 3);
+L.debitVideo = (w, h, fps) => w * h * 3 * fps;
+L.volumeBrut = (w, h, fps, duree) => w * h * 3 * fps * duree;
+
+/* ── Lecture d'un fichier WAV PCM 16 bits ── */
+L.lireWav = function (buf) {
+  const dv = new DataView(buf);
+  const str = (p, n) => { let s = ''; for (let i = 0; i < n; i++) s += String.fromCharCode(dv.getUint8(p + i)); return s; };
+  if (str(0, 4) !== 'RIFF' || str(8, 4) !== 'WAVE') throw new Error('pas un fichier WAV');
+  let p = 12, fmt = null, data = null;
+  while (p + 8 <= dv.byteLength) {
+    const id = str(p, 4), size = dv.getUint32(p + 4, true);
+    if (id === 'fmt ') fmt = {canaux: dv.getUint16(p + 10, true), fe: dv.getUint32(p + 12, true), bits: dv.getUint16(p + 22, true)};
+    else if (id === 'data') { data = {off: p + 8, size: Math.min(size, dv.byteLength - p - 8)}; break; }
+    p += 8 + size + (size & 1);
+  }
+  if (!fmt || !data || fmt.bits !== 16) throw new Error('WAV non pris en charge');
+  const n = Math.floor(data.size / 2 / fmt.canaux), s = new Float32Array(n);
+  for (let i = 0; i < n; i++) s[i] = dv.getInt16(data.off + i * 2 * fmt.canaux, true) / 32768;
+  return {fe: fmt.fe, bits: fmt.bits, canaux: fmt.canaux, n, duree: n / fmt.fe, echantillons: s, entete: data.off, octets: dv.byteLength};
+};
+
+/* ── Vérification d'un trou : espaces et majuscules ignorés, variantes, tolérance numérique ── */
+L.normal = v => String(v == null ? '' : v).trim().toLowerCase().replace(/[’`]/g, "'").replace(/"/g, "'").replace(/\s+/g, '');
+L.trouJuste = function (val, spec) {
+  const v = L.normal(val);
+  if (!v) return null;
+  if (spec.ok && spec.ok.some(o => L.normal(o) === v)) return true;
+  if (spec.num != null) {
+    const t = v.replace(',', '.');
+    if (/^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/.test(t)) return Math.abs(parseFloat(t) - spec.num) <= (spec.tol || 0) + 1e-9;
+  }
+  return false;
+};
+
+if (typeof module !== 'undefined' && module.exports) module.exports = L; else root.TM = L;
+})(this);
+</script>
+<script id="app">
+'use strict';
+const $ = s => document.querySelector(s);
+const STORE = 'tp_tm_mati1_';
+const store = {
+  get(k){ try{ return localStorage.getItem(STORE + k); }catch(e){ return null; } },
+  set(k, v){ try{ localStorage.setItem(STORE + k, v); }catch(e){} },
+  del(k){ try{ localStorage.removeItem(STORE + k); }catch(e){} }
+};
+const hhmm = d => String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+const fr = (v, d) => Number(v).toLocaleString('fr-FR', {minimumFractionDigits: d || 0, maximumFractionDigits: d || 0});
+const ACTS = ['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7'];
+
+/* Valeurs réelles des fichiers (mesurées avec Python : os.path.getsize, wave, ffprobe) */
+const VIDEO = {fichier: 'assets/video.mp4', octets: 4181406, fps: 30, images: 244, largeur: 1920, hauteur: 1080};
+
+/* ═════════ Outils d'interface ═════════ */
+function seg(el, opts, val, onChange){
+  if (typeof el === 'string') el = $(el);
+  el.setAttribute('role', 'group');
+  const bs = opts.map(([v, l]) => {
+    const b = document.createElement('button'); b.type = 'button'; b.innerHTML = l; b.dataset.v = v;
+    b.addEventListener('click', () => { api.set(v); onChange(v); });
+    el.append(b); return b;
+  });
+  const api = {v: val, set(v){ api.v = v; bs.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === String(v)))); }};
+  api.set(val);
+  return api;
+}
+function curseur(id, fmt, onChange){
+  const el = $('#' + id), out = $('#' + id + 'Out');
+  const maj = () => {
+    el.style.setProperty('--p', (el.value - el.min) / (el.max - el.min) * 100 + '%');
+    if (out) out.textContent = fmt ? fmt(+el.value) : el.value;
+  };
+  el.addEventListener('input', () => { maj(); onChange(+el.value); });
+  maj();
+  return {get v(){ return +el.value; }, set(v){ el.value = v; maj(); }};
+}
+function planif(fn){
+  let p = false;
+  return () => { if (p) return; p = true; requestAnimationFrame(() => { p = false; fn(); }); };
+}
+function prepPlot(cv){
+  if (!cv.dataset.h) cv.dataset.h = cv.getAttribute('height');
+  const W = Math.max(200, cv.clientWidth || cv.parentElement.clientWidth), H = +cv.dataset.h;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  cv.style.height = H + 'px';
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+  return {ctx, W, H};
+}
+const FONT = '12px "IBM Plex Sans Condensed","Arial Narrow",system-ui,sans-serif';
+const COL = {ink: '#17212e', ink2: '#3a4656', mut: '#5e6a79', faint: '#8a94a1', pale: '#b9c0c9', rule: '#d5dbe2', blue: '#1d4f91', green: '#2c6a4a', car: '#a3243b', amber: '#c9a227'};
+/* Repère : x de x0 à x1 (unités), y de y0 à y1 ; renvoie des fonctions de conversion */
+function repere(ctx, box, xr, yr, o){
+  const X = v => box.x + (v - xr[0]) / (xr[1] - xr[0]) * box.w;
+  const Y = v => box.y + box.h - (v - yr[0]) / (yr[1] - yr[0]) * box.h;
+  ctx.font = FONT; ctx.lineWidth = 1;
+  ctx.strokeStyle = COL.rule; ctx.fillStyle = COL.mut;
+  ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+  (o.yt || []).forEach(v => { const y = Math.round(Y(v)) + .5; ctx.beginPath(); ctx.moveTo(box.x, y); ctx.lineTo(box.x + box.w, y); ctx.stroke(); ctx.fillText(o.yf ? o.yf(v) : fr(v, 1), box.x - 6, y); });
+  ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  (o.xt || []).forEach(v => ctx.fillText(o.xf ? o.xf(v) : fr(v), X(v), box.y + box.h + 5));
+  ctx.strokeStyle = COL.ink2; ctx.beginPath(); ctx.moveTo(box.x + .5, box.y); ctx.lineTo(box.x + .5, box.y + box.h + .5); ctx.lineTo(box.x + box.w, box.y + box.h + .5); ctx.stroke();
+  if (o.xl){ ctx.textAlign = 'right'; ctx.fillStyle = COL.ink2; ctx.fillText(o.xl, box.x + box.w, box.y + box.h + 20); }
+  if (o.yl){ ctx.textAlign = 'left'; ctx.textBaseline = 'bottom'; ctx.fillStyle = COL.ink2; ctx.fillText(o.yl, box.x + 4, box.y - 4); }
+  return {X, Y};
+}
+function trace(ctx, n, fx, fy, col, lw, dash){
+  ctx.strokeStyle = col; ctx.lineWidth = lw || 1.5; ctx.lineJoin = 'round'; ctx.setLineDash(dash || []);
+  ctx.beginPath();
+  for (let i = 0; i < n; i++){ const x = fx(i), y = fy(i); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+  ctx.stroke(); ctx.setLineDash([]);
+}
+function chargerImage(src){
+  return new Promise((ok, ko) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ko(new Error('image ' + src)); im.src = src; });
+}
+/* Lance fn une seule fois, quand l'élément approche de l'écran (médias chargés à la demande) */
+function quandVisible(el, fn){
+  if (!('IntersectionObserver' in window)){ fn(); return; }
+  const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)){ io.disconnect(); fn(); } }, {rootMargin: '600px 0px'});
+  io.observe(el);
+}
+const redessins = [];
+let rzT = 0;
+window.addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(() => redessins.forEach(f => { try { f(); } catch(e){ console.error(e); } }), 120); });
+
+/* ═════════ Audio (Web Audio : seulement après un clic) ═════════ */
+let actx = null, source = null, boutonOn = null;
+function audio(){
+  if (!actx){ const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; actx = new C(); }
+  if (actx.state === 'suspended') actx.resume();
+  return actx;
+}
+function stopSon(){
+  if (source){ try { source.onended = null; source.stop(); } catch(e){} source = null; }
+  if (boutonOn){ boutonOn.classList.remove('on'); boutonOn = null; }
+}
+/* Joue des échantillons (Float32, −1..1) à la fréquence fe ; un 2e clic sur le même bouton arrête */
+function jouer(bouton, ech, fe, gain){
+  if (boutonOn === bouton){ stopSon(); return; }
+  stopSon();
+  const ctx = audio(); if (!ctx) return;
+  const buf = ctx.createBuffer(1, ech.length, fe);
+  buf.copyToChannel ? buf.copyToChannel(ech, 0) : buf.getChannelData(0).set(ech);
+  const src = ctx.createBufferSource(), g = ctx.createGain();
+  g.gain.value = gain == null ? 0.8 : gain;
+  src.buffer = buf; src.connect(g); g.connect(ctx.destination);
+  src.onended = () => { if (source === src){ source = null; if (boutonOn){ boutonOn.classList.remove('on'); boutonOn = null; } } };
+  src.start(); source = src; boutonOn = bouton; bouton.classList.add('on');
+}
+function sinus(f, duree){
+  const ctx = audio(); const fe = ctx ? ctx.sampleRate : 44100, n = Math.round(fe * duree), s = new Float32Array(n), fade = Math.round(fe * 0.03);
+  for (let i = 0; i < n; i++){ const env = Math.min(1, i / fade, (n - 1 - i) / fade); s[i] = 0.35 * env * Math.sin(2 * Math.PI * f * i / fe); }
+  return {s, fe};
+}
+const WAV = {};
+function chargerWav(nom){
+  if (!WAV[nom]) WAV[nom] = fetch('assets/' + nom).then(r => { if (!r.ok) throw new Error(nom + ' : HTTP ' + r.status); return r.arrayBuffer(); }).then(TM.lireWav);
+  return WAV[nom];
+}
+
+/* ═════════ Suivi des activités (au moins une vraie manipulation) ═════════ */
+const actFaite = a => store.get('act_' + a) === '1';
+function marquerAct(a){ if (actFaite(a)) return; store.set('act_' + a, '1'); majProgression(); }
+document.querySelectorAll('figure[data-act]').forEach(f => {
+  const a = f.dataset.act;
+  const h = e => { if (e.isTrusted) marquerAct(a); };
+  ['pointerdown', 'input', 'keydown'].forEach(t => f.addEventListener(t, h, true));
+});
+
+/* ═════════ Signature (en-tête) : signal, échantillons, escalier sur 3 bits ═════════ */
+(function signature(){
+  const svg = $('#sig'), W = 656, H = 64, A = 25, per = 1.5, n = 32, N = 8, NS = 'http://www.w3.org/2000/svg';
+  const y = s => (H / 2 - A * s).toFixed(1);
+  let d = '';
+  for (let i = 0; i <= 160; i++){ const t = i / 160; d += (i ? 'L' : 'M') + (t * W).toFixed(1) + ',' + y(Math.sin(2 * Math.PI * per * t)); }
+  let st = '';
+  for (let k = 0; k < n; k++){ const q = TM.quantifier(Math.sin(2 * Math.PI * per * k / n), N), x = k * W / n; st += (k ? 'V' + y(q) : 'M0,' + y(q)) + 'H' + ((k + 1) * W / n).toFixed(1); }
+  const el = (tag, at) => { const e = document.createElementNS(NS, tag); Object.entries(at).forEach(([k, v]) => e.setAttribute(k, v)); svg.append(e); return e; };
+  el('line', {x1: 0, y1: H / 2, x2: W, y2: H / 2, stroke: COL.rule, 'stroke-width': 1});
+  el('path', {d, fill: 'none', stroke: COL.pale, 'stroke-width': 1.5});
+  el('path', {d: st, fill: 'none', stroke: COL.blue, 'stroke-width': 2});
+  for (let k = 0; k < n; k++) el('circle', {cx: (k * W / n).toFixed(1), cy: y(Math.sin(2 * Math.PI * per * k / n)), r: 2.3, fill: COL.ink});
+})();
+
+/* ═════════ ATELIER 1 : RLE ═════════ */
+function atelier1(){
+  const PRE = {cours: [0,0,0,0,1,1,1,0,0,1,1], pire: [0,1,0,1,0,1,0,1,0,1,0], unie: [0,0,0,0,0,0,0,0,0,0,0]};
+  let ligne = PRE.cours.slice();
+  const grid = $('#a1row');
+  const pre = seg('#a1pre', [['cours', 'Exemple du cours'], ['pire', 'Pire cas'], ['unie', 'Ligne unie']], 'cours', k => { ligne = PRE[k].slice(); dessinerLigne(); });
+  function dessinerLigne(){
+    grid.innerHTML = ''; grid.style.setProperty('--n', ligne.length);
+    ligne.forEach((v, i) => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = v ? 'w' : ''; b.textContent = v;
+      b.setAttribute('aria-label', 'Pixel ' + (i + 1) + ' : ' + (v ? 'blanc, 1' : 'noir, 0'));
+      b.addEventListener('click', () => { ligne[i] = 1 - ligne[i]; pre.set(''); dessinerLigne(); grid.children[i].focus(); });
+      grid.append(b);
+    });
+    const code = TM.rleEncode(ligne), oct = TM.rleOctets(code), taux = ligne.length / oct, dec = TM.rleDecode(code);
+    $('#a1codes').innerHTML = code.map(([n, v]) => '<span class="chip">(' + n + ',' + v + ')</span>').join('');
+    const verdict = taux > 1 ? '<span class="good">plus petit</span>' : taux < 1 ? '<span class="hl">plus gros !</span>' : 'pareil';
+    $('#a1ro').innerHTML = 'Ligne : <b>' + ligne.length + ' pixels = ' + ligne.length + ' octets</b><br>RLE : <b>' + code.length + ' couple' + (code.length > 1 ? 's' : '') + ' = ' + oct + ' octets</b> (' + verdict + ')<br>Taux de compression = ' + ligne.length + ' / ' + oct + ' = <b>' + fr(taux, 2) + '</b>';
+    $('#a1dec').textContent = 'Décodage : ' + dec.join('') + (dec.join('') === ligne.join('') ? ', identique à la ligne de départ (sans perte).' : ', différent !');
+  }
+  dessinerLigne();
+
+  /* Partie 2 : vraie image */
+  const IMGS = {damier: ['assets/damier.png', 'Damier'], bruit: ['assets/lisse_bruitee.png', 'Lisse et bruitée']};
+  const st = {img: 'damier', y: 160}, data = {};
+  const cv = $('#a1cv'), cx = cv.getContext('2d', {willReadFrequently: true}), sp = $('#a1strip'), sx = sp.getContext('2d');
+  seg('#a1img', Object.entries(IMGS).map(([k, v]) => [k, v[1]]), st.img, k => { st.img = k; go(); });
+  async function prendre(k){
+    if (!data[k]){
+      const im = await chargerImage(IMGS[k][0]);
+      const c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
+      const g = c.getContext('2d', {willReadFrequently: true}); g.drawImage(im, 0, 0);
+      data[k] = {im, w: im.width, h: im.height, px: g.getImageData(0, 0, im.width, im.height).data};
+    }
+    return data[k];
+  }
+  async function go(){
+    const d = await prendre(st.img);
+    if (cv.width !== d.w){ cv.width = d.w; cv.height = d.h; sp.width = d.w; }
+    st.y = Math.max(0, Math.min(d.h - 1, st.y));
+    cx.drawImage(d.im, 0, 0);
+    cx.fillStyle = 'rgba(163,36,59,.9)'; cx.fillRect(0, st.y - 1, d.w, 3);
+    const lig = TM.ligneBinaire(d.px, d.w, st.y), half = d.w / 2;
+    const img = sx.createImageData(d.w, 1);
+    lig.forEach((v, x) => { const c = v ? 255 : 0; img.data.set([c, c, c, 255], x * 4); });
+    sx.putImageData(img, 0, 0);
+    const code = TM.rleEncode(lig), oct = TM.rleOctets(code), taux = d.w / oct;
+    const cg = TM.rleEncode(lig.slice(0, half)).length, cd = TM.rleEncode(lig.slice(half)).length;
+    $('#a1ro2').innerHTML = 'Ligne y = ' + st.y + ' : <b>' + d.w + ' pixels = ' + d.w + ' octets</b><br>'
+      + 'Moitié gauche : <b>' + cg + ' couple' + (cg > 1 ? 's' : '') + ' = ' + 2 * cg + ' octets</b> pour ' + half + ' pixels<br>'
+      + 'Moitié droite : <b>' + cd + ' couple' + (cd > 1 ? 's' : '') + ' = ' + 2 * cd + ' octets</b> pour ' + half + ' pixels<br>'
+      + 'RLE : <b>' + code.length + ' couples = ' + fr(oct) + ' octets</b>. Taux = ' + d.w + ' / ' + fr(oct) + ' = <b class="' + (taux >= 1 ? 'good' : 'hl') + '">' + fr(taux, 2) + '</b>' + (taux < 1 ? ' : le code est plus gros que la ligne !' : '');
+  }
+  const pick = e => { const r = cv.getBoundingClientRect(); st.y = Math.floor((e.clientY - r.top) / r.height * cv.height); go(); };
+  cv.addEventListener('pointerdown', e => { pick(e); });
+  cv.addEventListener('pointermove', e => { if (e.buttons || e.pointerType === 'touch') pick(e); });
+  cv.tabIndex = 0;
+  cv.addEventListener('keydown', e => { if (e.key === 'ArrowUp' || e.key === 'ArrowDown'){ st.y += e.key === 'ArrowUp' ? -1 : 1; go(); e.preventDefault(); } });
+  quandVisible(cv, () => go().catch(e => console.error('Atelier 1', e)));
+}
+
+/* ═════════ ATELIER 2 : Shannon-Fano et Huffman ═════════ */
+function atelier2(){
+  const PRE = {
+    ex39: {label: 'ACBBCAAACBBB (p. 39)', mot: 'ACBBCAAACBBB'},
+    p35: {label: 'Exemple p. 35', items: [{s: 'a', w: 9}, {s: 'b', w: 3}, {s: 'c', w: 6}, {s: 'm', w: 8}, {s: 'r', w: 5}, {s: 's', w: 7}]},
+    p40: {label: 'Exemple p. 40', prob: true, items: [{s: 'a', w: 2}, {s: 'b', w: 4}, {s: 'c', w: 2}, {s: 'd', w: 1}, {s: 'e', w: 1}]}
+  };
+  const st = {pre: 'ex39', meth: 'sf'};
+  const mot = $('#a2mot');
+  const pre = seg('#a2pre', Object.entries(PRE).map(([k, v]) => [k, v.label]), st.pre, k => { st.pre = k; mot.value = PRE[k].mot || ''; go(); });
+  seg('#a2meth', [['sf', 'Shannon-Fano'], ['hu', 'Huffman']], st.meth, m => { st.meth = m; go(); });
+  mot.value = PRE.ex39.mot;
+  mot.addEventListener('input', () => { st.pre = ''; pre.set(''); go(); });
+  function donnees(){
+    if (st.pre && PRE[st.pre].items){ const p = PRE[st.pre]; return {items: p.items, prob: !!p.prob}; }
+    const m = [...mot.value.toUpperCase()].filter(c => /\p{L}/u.test(c)).join('');
+    return {items: TM.frequences(m), prob: false, n: m.length};
+  }
+  function go(){
+    const d = donnees(), items = d.items;
+    const box = $('#a2tree'), tab = $('#a2tab');
+    if (!items.length){ box.innerHTML = '<p style="font:14px var(--sans);color:var(--muted);margin:10px">Écris un mot avec des lettres.</p>'; tab.innerHTML = ''; $('#a2ro').textContent = ''; return; }
+    const r = st.meth === 'sf' ? TM.shannonFano(items) : TM.huffman(items);
+    box.innerHTML = arbre(r.tree, d.prob);
+    $('#a2wh').textContent = d.prob ? 'Probabilité' : 'Fréquence';
+    const tri = items.map((it, i) => ({...it, i})).sort((a, b) => b.w - a.w || a.i - b.i);
+    const wmax = tri[0].w;
+    const fw = w => d.prob ? fr(w / 10, 1) : w;
+    tab.innerHTML = tri.map(it => {
+      const c = r.codes[it.s];
+      return '<tr' + (it.w === wmax ? ' class="top"' : '') + '><td class="m">' + it.s + '</td><td>' + fw(it.w) + '</td><td class="m">' + c + '</td><td>' + (d.prob ? fr(it.w / 10, 1) + ' × ' + c.length + ' = ' + fr(it.w * c.length / 10, 1) : it.w + ' × ' + c.length + ' = ' + it.w * c.length) + '</td></tr>';
+    }).join('');
+    const total = TM.totalBits(items, r.codes), k = items.length, bf = TM.bitsFixes(k), nom = st.meth === 'sf' ? 'Shannon-Fano' : 'Huffman';
+    if (d.prob){
+      $('#a2ro').innerHTML = 'Longueur moyenne avec ' + nom + ' : <b>' + fr(total / 10, 1) + ' bits par lettre</b><br>Code fixe pour ' + k + ' lettres : <b>' + bf + ' bits par lettre</b>';
+    } else {
+      const n = items.reduce((a, it) => a + it.w, 0);
+      $('#a2ro').innerHTML = 'Total avec ' + nom + ' : <b>' + total + ' bits</b><br>Code fixe (' + k + ' lettres, donc ' + bf + ' bit' + (bf > 1 ? 's' : '') + ' par lettre) : ' + n + ' × ' + bf + ' = <b>' + n * bf + ' bits</b><br>ASCII (8 bits par lettre) : ' + n + ' × 8 = ' + n * 8 + ' bits<br>Gain par rapport au code fixe : <b class="' + (n * bf - total > 0 ? 'good' : '') + '">' + (n * bf - total) + ' bits</b>';
+    }
+  }
+  function arbre(tree, prob){
+    let feuilles = 0, prof = 0;
+    (function pos(n, d){ n.d = d; prof = Math.max(prof, d); if (n.c){ pos(n.c[0], d + 1); pos(n.c[1], d + 1); n.x = (n.c[0].x + n.c[1].x) / 2; } else n.x = feuilles++; })(tree, 0);
+    const dx = 54, dy = 56, px = 28, py = 22, W = Math.max(1, feuilles) * dx + px, H = prof * dy + py + 52;
+    const X = n => px / 2 + n.x * dx + dx / 2, Y = n => py + n.d * dy;
+    const fw = w => prob ? fr(w / 10, 1) : w;
+    let e = '', t = '';
+    (function draw(n){
+      if (n.c) n.c.forEach((c, b) => {
+        e += '<line class="tree-e" x1="' + X(n) + '" y1="' + Y(n) + '" x2="' + X(c) + '" y2="' + (Y(c) - (c.c ? 0 : 14)) + '"/>';
+        const mx = (X(n) + X(c)) / 2 + (b ? 7 : -7), my = (Y(n) + Y(c)) / 2 - 2;
+        t += '<text class="tree-b" x="' + mx + '" y="' + my + '" text-anchor="middle">' + b + '</text>';
+        draw(c);
+      });
+      if (n.c) t += '<circle class="tree-n" cx="' + X(n) + '" cy="' + Y(n) + '" r="9"/><text class="tree-w" x="' + (X(n) + 13) + '" y="' + (Y(n) - 8) + '">' + fw(n.w) + '</text>';
+      else t += '<rect class="tree-l" x="' + (X(n) - 15) + '" y="' + (Y(n) - 14) + '" width="30" height="28" rx="3"/><text class="tree-t" x="' + X(n) + '" y="' + (Y(n) + 5) + '" text-anchor="middle">' + n.s + '</text><text class="tree-w" x="' + X(n) + '" y="' + (Y(n) + 28) + '" text-anchor="middle">' + fw(n.w) + '</text>';
+    })(tree);
+    return '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Arbre de codage">' + e + t + '</svg>';
+  }
+  go();
+}
+
+/* ═════════ ATELIER 3 : JPEG et PNG ═════════ */
+function atelier3(){
+  const IMGS = {
+    photo: {src: 'assets/photo.jpg', nom: 'Photo', z: [400, 272], cred: 'Image : 01_photo_exemple.jpg du dossier du TP, réduite à 800 × 533 pixels.'},
+    formes: {src: 'assets/formes.png', nom: 'Formes', z: [192, 120], cred: 'Image : 05_formes_geometriques.png du dossier du TP.'},
+    bruit: {src: 'assets/lisse_bruitee.png', nom: 'Lisse et bruitée', z: [224, 144], cred: 'Image : 08_zone_lisse_bruitee.png du dossier du TP.'}
+  };
+  const Z = 32, S = 8;                                 // zoom : 32 × 32 pixels agrandis 8 fois
+  const st = {img: 'photo', q: 75}, cache = {};
+  const main = $('#a3main'), mx = main.getContext('2d'), z0 = $('#a3z0'), z1 = $('#a3z1');
+  const dec = document.createElement('canvas'), dx = dec.getContext('2d', {willReadFrequently: true});
+  let enCours = false, attente = false, dernier = null;
+  seg('#a3img', Object.entries(IMGS).map(([k, v]) => [k, v.nom]), st.img, k => { st.img = k; lancer(); });
+  const q = curseur('a3q', null, v => { st.q = v; lancer(); });
+  $('#a3grid').addEventListener('change', () => dessiner());
+  const blob = (cv, type, qual) => new Promise((ok, ko) => cv.toBlob(b => b ? ok(b) : ko(new Error('toBlob ' + type)), type, qual));
+  async function relire(b, w, h){
+    const bm = await createImageBitmap(b);
+    dec.width = w; dec.height = h; dx.drawImage(bm, 0, 0); if (bm.close) bm.close();
+    return dx.getImageData(0, 0, w, h).data;
+  }
+  function ecartMax(a, b){ let m = 0; for (let i = 0; i < a.length; i += 4){ for (let c = 0; c < 3; c++){ const d = Math.abs(a[i + c] - b[i + c]); if (d > m) m = d; } } return m; }
+  async function prendre(k){
+    if (cache[k]) return cache[k];
+    const im = await chargerImage(IMGS[k].src), w = im.naturalWidth, h = im.naturalHeight;
+    const src = document.createElement('canvas'); src.width = w; src.height = h;
+    const g = src.getContext('2d', {willReadFrequently: true}); g.drawImage(im, 0, 0);
+    const px = g.getImageData(0, 0, w, h).data;
+    const pb = await blob(src, 'image/png');
+    const ppx = await relire(pb, w, h);
+    cache[k] = {src, w, h, px, png: pb.size, ecPng: ecartMax(px, ppx), courbe: {}, zx: IMGS[k].z[0], zy: IMGS[k].z[1]};
+    return cache[k];
+  }
+  async function encoder(d, qual){
+    if (d.courbe[qual]) return d.courbe[qual];
+    const b = await blob(d.src, 'image/jpeg', qual / 100);
+    const r = {taille: b.size, b};
+    d.courbe[qual] = r; return r;
+  }
+  async function lancer(){
+    if (enCours){ attente = true; return; }
+    enCours = true;
+    try {
+      do {
+        attente = false;
+        const k = st.img, qual = st.q, d = await prendre(k);
+        const r = await encoder(d, qual);
+        const px = await relire(r.b, d.w, d.h);
+        dernier = {k, qual, d, taille: r.taille, ec: ecartMax(d.px, px), jpg: await createImageBitmap(dec)};
+        dessiner();
+        window.__a3 = {img: k, q: qual, taille: r.taille, png: d.png, ecart: dernier.ec, ecartPng: d.ecPng, brute: d.w * d.h * 3};
+      } while (attente);
+    } catch (e){ console.error('Atelier 3', e); }
+    enCours = false;
+    courbe();
+  }
+  function dessiner(){
+    if (!dernier) return;
+    const {d, qual, taille, ec, jpg} = dernier;
+    if (main.width !== d.w){ main.width = d.w; main.height = d.h; }
+    mx.drawImage(jpg, 0, 0);
+    mx.lineWidth = Math.max(2, d.w / 300); mx.strokeStyle = '#ffd24a'; mx.strokeRect(d.zx, d.zy, Z, Z);
+    mx.strokeStyle = '#17212e'; mx.lineWidth = 1; mx.strokeRect(d.zx - 1.5, d.zy - 1.5, Z + 3, Z + 3);
+    [[z0, d.src], [z1, jpg]].forEach(([c, s]) => {
+      const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
+      g.drawImage(s, d.zx, d.zy, Z, Z, 0, 0, Z * S, Z * S);
+      if ($('#a3grid').checked){ g.strokeStyle = 'rgba(255,210,74,.9)'; g.lineWidth = 1; for (let i = 0; i <= Z; i += 8){ g.beginPath(); g.moveTo(i * S + .5, 0); g.lineTo(i * S + .5, Z * S); g.moveTo(0, i * S + .5); g.lineTo(Z * S, i * S + .5); g.stroke(); } }
+    });
+    $('#a3zq').textContent = 'qualité ' + qual;
+    $('#a3cred').textContent = IMGS[dernier.k].cred;
+    const brute = d.w * d.h * 3;
+    $('#a3tab').innerHTML =
+      '<tr><td>Brute (' + d.w + ' × ' + d.h + ' × 3)</td><td class="r">' + fr(brute) + '</td><td class="r">1</td><td class="r">0</td></tr>' +
+      '<tr class="cur"><td><b>JPEG, qualité ' + qual + '</b></td><td class="r"><b>' + fr(taille) + '</b></td><td class="r"><b>' + fr(brute / taille, 1) + '</b></td><td class="r"><b>' + ec + '</b></td></tr>' +
+      '<tr><td>PNG (sans perte)</td><td class="r">' + fr(d.png) + '</td><td class="r">' + fr(brute / d.png, 1) + '</td><td class="r">' + d.ecPng + '</td></tr>';
+    courbe(true);
+  }
+  const QS = [1, 5, 10, 20, 30, 40, 50, 60, 70, 80, 90, 95, 100];
+  let courbeEnCours = false;
+  async function courbe(dessinSeul){
+    if (!dernier) return;
+    const d = dernier.d;
+    if (!dessinSeul && !courbeEnCours){
+      courbeEnCours = true;
+      for (const qq of QS){ if (!d.courbe[qq]){ try { await encoder(d, qq); } catch(e){} } }
+      courbeEnCours = false;
+    }
+    const cv = $('#a3plot'), {ctx, W, H} = prepPlot(cv);
+    const pts = QS.filter(qq => d.courbe[qq]).map(qq => [qq, d.courbe[qq].taille / 1000]);
+    const ymax = Math.max(...pts.map(p => p[1]), dernier.taille / 1000) * 1.15, pngHaut = d.png / 1000 > ymax;
+    const pas = ymax > 1000 ? 200 : ymax > 400 ? 100 : ymax > 150 ? 50 : ymax > 60 ? 20 : ymax > 25 ? 10 : 5;
+    const yt = []; for (let v = 0; v <= ymax; v += pas) yt.push(v);
+    const R = repere(ctx, {x: 52, y: 18, w: W - 66, h: H - 52}, [0, 100], [0, ymax], {yt, yf: v => fr(v) + ' Ko', xt: [0, 20, 40, 60, 80, 100], xl: 'qualité'});
+    const yp = pngHaut ? R.Y(ymax) : R.Y(d.png / 1000);
+    ctx.strokeStyle = COL.green; ctx.setLineDash([5, 4]); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(R.X(0), yp); ctx.lineTo(R.X(100), yp); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = COL.green; ctx.font = FONT; ctx.textAlign = 'right'; ctx.textBaseline = 'bottom'; ctx.fillText('PNG : ' + fr(d.png / 1000) + ' Ko' + (pngHaut ? ' (plus haut, hors du graphique)' : ''), R.X(100) - 4, yp - 3);
+    if (pts.length > 1) trace(ctx, pts.length, i => R.X(pts[i][0]), i => R.Y(pts[i][1]), COL.blue, 2);
+    ctx.fillStyle = COL.car; ctx.beginPath(); ctx.arc(R.X(dernier.qual), R.Y(dernier.taille / 1000), 5, 0, 7); ctx.fill();
+  }
+  function bouger(e){
+    if (!dernier) return;
+    const r = main.getBoundingClientRect(), d = dernier.d;
+    const x = (e.clientX - r.left) / r.width * d.w, y = (e.clientY - r.top) / r.height * d.h;
+    d.zx = Math.max(0, Math.min(d.w - Z, Math.round((x - Z / 2) / 8) * 8));
+    d.zy = Math.max(0, Math.min(d.h - Z, Math.round((y - Z / 2) / 8) * 8));
+    dessiner();
+  }
+  main.addEventListener('pointerdown', bouger);
+  main.addEventListener('pointermove', e => { if (e.buttons) bouger(e); });
+  redessins.push(() => courbe(true));
+  quandVisible(main, lancer);
+}
+
+/* ═════════ ATELIER 4 : période et fréquence ═════════ */
+function atelier4(){
+  const st = {which: 440, A: 1, B: 4, drag: null}, son = {};
+  const cv = $('#a4plot');
+  seg('#a4which', [[440, '440 Hz'], [880, '880 Hz']], st.which, v => { st.which = +v; dessiner(); });
+  const fms = v => fr(v, 2) + ' ms';
+  const cA = curseur('a4A', fms, v => { st.A = v; dessiner(); });
+  const cB = curseur('a4B', fms, v => { st.B = v; dessiner(); });
+  let geo = null;
+  function dessiner(){
+    const s = son[st.which];
+    const {ctx, W, H} = prepPlot(cv);
+    const box = {x: 44, y: 22, w: W - 66, h: H - 58};
+    if (!s){ ctx.font = FONT; ctx.fillStyle = COL.mut; ctx.fillText('Chargement des sons…', 50, 40); return; }
+    const n = Math.round(0.010 * s.fe), ech = s.echantillons.subarray(Math.round(0.5 * s.fe));
+    let amax = 0; for (let i = 0; i < n; i++) amax = Math.max(amax, Math.abs(ech[i]));
+    const ym = Math.ceil(amax * 10) / 10 + 0.1;
+    const R = repere(ctx, box, [0, 10], [-ym, ym], {yt: [-ym, 0, ym].map(v => +v.toFixed(1)), xt: [0, 2, 4, 6, 8, 10], xf: v => v + ' ms', xl: 'temps'});
+    geo = R;
+    ctx.fillStyle = 'rgba(29,79,145,.08)'; ctx.fillRect(Math.min(R.X(st.A), R.X(st.B)), box.y, Math.abs(R.X(st.B) - R.X(st.A)), box.h);
+    trace(ctx, n, i => R.X(i / s.fe * 1000), i => R.Y(ech[i]), COL.ink, 1.6);
+    [['A', st.A], ['B', st.B]].forEach(([nom, t]) => {
+      const x = Math.round(R.X(t)) + .5;
+      ctx.strokeStyle = COL.car; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, box.y); ctx.lineTo(x, box.y + box.h); ctx.stroke();
+      ctx.fillStyle = COL.car; ctx.fillRect(x - 10, box.y - 18, 20, 17);
+      ctx.fillStyle = '#fff'; ctx.font = '600 12px "IBM Plex Sans Condensed",sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(nom, x, box.y - 9);
+    });
+    const T = Math.abs(st.B - st.A), f = T > 0 ? 1000 / T : 0, vrai = st.which, proche = T > 0 && Math.abs(f - vrai) / vrai < 0.03;
+    $('#a4ro').innerHTML = 'Son ' + vrai + ' Hz (Fe = ' + fr(s.fe) + ' Hz : ' + n + ' échantillons dans 10 ms)<br>'
+      + 'T = |t<sub>B</sub> − t<sub>A</sub>| = <b>' + fr(T, 2) + ' ms</b> = ' + fr(T / 1000, 5) + ' s<br>'
+      + 'f = 1 / T = ' + (T > 0 ? '1 / ' + fr(T / 1000, 5) + ' = <b class="' + (proche ? 'good' : '') + '">' + fr(f) + ' Hz</b>' : '…')
+      + (proche ? ' : bravo, c’est bien une période du son ' + vrai + ' Hz.' : T > 0 ? ' : place A et B sur deux sommets voisins.' : '');
+    window.__a4 = {T, f, which: vrai};
+  }
+  function tDe(e){ const r = cv.getBoundingClientRect(), x = e.clientX - r.left; if (!geo) return null; const box0 = 44, w = r.width - 66; return Math.max(0, Math.min(10, (x - box0) / w * 10)); }
+  cv.style.touchAction = 'pan-y';
+  cv.addEventListener('pointerdown', e => {
+    const t = tDe(e); if (t == null) return;
+    st.drag = Math.abs(t - st.A) <= Math.abs(t - st.B) ? 'A' : 'B';
+    try { cv.setPointerCapture(e.pointerId); } catch(_){}
+    bouger(t);
+  });
+  cv.addEventListener('pointermove', e => { if (st.drag){ const t = tDe(e); if (t != null) bouger(t); } });
+  ['pointerup', 'pointercancel'].forEach(t => cv.addEventListener(t, () => { st.drag = null; }));
+  function bouger(t){ t = Math.round(t * 100) / 100; if (st.drag === 'A'){ st.A = t; cA.set(t); } else { st.B = t; cB.set(t); } dessiner(); }
+  const charger = () => Promise.all([chargerWav('son_440Hz.wav'), chargerWav('son_880Hz.wav')]).then(([a, b]) => { son[440] = a; son[880] = b; dessiner(); });
+  $('#a4p440').addEventListener('click', e => charger().then(() => jouer(e.target, son[440].echantillons, son[440].fe)));
+  $('#a4p880').addEventListener('click', e => charger().then(() => jouer(e.target, son[880].echantillons, son[880].fe)));
+  redessins.push(dessiner);
+  dessiner();
+  quandVisible(cv, () => charger().catch(e => console.error('Atelier 4', e)));
+}
+
+/* ═════════ ATELIER 5 : échantillonnage et Nyquist ═════════ */
+function atelier5(){
+  const st = {f: 700};
+  const cv = $('#a5plot');
+  seg('#a5f', [[440, '440 Hz'], [700, '700 Hz']], st.f, v => { st.f = +v; dessiner(); });
+  const fe = curseur('a5fe', v => fr(v) + ' Hz', () => dessiner());
+  $('#a5c1').addEventListener('click', () => { fe.set(Math.round(4 * st.f / 3)); dessiner(); });
+  $('#a5c2').addEventListener('click', () => { fe.set(2 * st.f); dessiner(); });
+  $('#a5c3').addEventListener('click', () => { fe.set(900); dessiner(); });
+  function dessiner(){
+    const f = st.f, Fe = fe.v, k = TM.repliementK(f, Fe), fr0 = f - k * Fe, fa = Math.abs(fr0), ok = TM.nyquistOk(f, Fe);
+    const {ctx, W, H} = prepPlot(cv);
+    const R = repere(ctx, {x: 40, y: 14, w: W - 62, h: H - 50}, [0, 10], [-1.15, 1.15], {yt: [-1, 0, 1], yf: v => fr(v), xt: [0, 2, 4, 6, 8, 10], xf: v => v + ' ms', xl: 'temps'});
+    const N = 800;
+    trace(ctx, N + 1, i => R.X(i / N * 10), i => R.Y(Math.sin(2 * Math.PI * f * i / N * 0.01)), COL.pale, 1.4);
+    const col = ok ? COL.green : COL.car;
+    trace(ctx, N + 1, i => R.X(i / N * 10), i => R.Y(Math.sin(2 * Math.PI * fr0 * i / N * 0.01)), col, 2.2, ok ? [6, 4] : []);
+    const ne = Math.floor(0.01 * Fe);
+    ctx.strokeStyle = COL.blue; ctx.fillStyle = COL.blue; ctx.lineWidth = 1;
+    for (let n = 0; n <= ne; n++){
+      const t = n / Fe, x = R.X(t * 1000), y = R.Y(Math.sin(2 * Math.PI * f * t));
+      ctx.beginPath(); ctx.moveTo(x, R.Y(0)); ctx.lineTo(x, y); ctx.stroke();
+      ctx.beginPath(); ctx.arc(x, y, ne > 60 ? 2.2 : 3.4, 0, 7); ctx.fill();
+    }
+    $('#a5leg').innerHTML = '<i style="background:' + col + '"></i>signal reconstruit' + (ok ? ' (= signal de départ, en pointillés)' : ' (faux : repliement)');
+    $('#a5pR').textContent = 'Signal reconstruit (' + fr(fa) + ' Hz)';
+    $('#a5pO').textContent = 'Signal de départ (' + f + ' Hz)';
+    $('#a5ro').innerHTML = 'f = ' + f + ' Hz · Fe = <b>' + fr(Fe) + ' Hz</b> · Te = 1 / Fe = ' + fr(1000 / Fe, 3) + ' ms · ' + fr(Fe / f, 2) + ' échantillons par période<br>'
+      + 'Condition de Nyquist : Fe ≥ 2 × f = ' + fr(2 * f) + ' Hz → ' + (ok ? '<b class="good">respectée</b>' : '<b class="hl">non respectée : repliement</b>') + '<br>'
+      + 'Fréquence reconstruite : ' + (k ? '|' + f + ' − ' + (k > 1 ? k + ' × ' : '') + fr(Fe) + '| = ' : '') + '<b class="' + (ok ? 'good' : 'hl') + '">' + fr(fa) + ' Hz</b>' + (ok ? ' (le bon son)' : ' au lieu de ' + f + ' Hz');
+    window.__a5 = {f, Fe, fa, ok};
+  }
+  $('#a5pO').addEventListener('click', e => { const s = sinus(st.f, 1); jouer(e.target, s.s, s.fe, 1); });
+  $('#a5pR').addEventListener('click', e => { const s = sinus(TM.frequenceReconstruite(st.f, fe.v), 1); jouer(e.target, s.s, s.fe, 1); });
+  redessins.push(dessiner);
+  dessiner();
+}
+
+/* ═════════ ATELIER 6 : quantification et débit ═════════ */
+function atelier6(){
+  const cv = $('#a6plot');
+  let voix = null, voixQ = null, qVoix = 0;
+  const q = curseur('a6q', null, () => { dessiner(); debit(); });
+  function dessiner(){
+    const Q = q.v, N = TM.niveaux(Q), fe = 22050, n = Math.round(0.01 * fe);
+    const {ctx, W, H} = prepPlot(cv);
+    const h1 = Math.round((H - 50) * 0.64), h2 = H - 50 - h1 - 26;
+    const R = repere(ctx, {x: 40, y: 12, w: W - 62, h: h1}, [0, 10], [-1.1, 1.1], {yt: [-1, 0, 1], yf: v => fr(v)});
+    if (N <= 64){ ctx.strokeStyle = 'rgba(29,79,145,.13)'; ctx.lineWidth = 1; for (let j = 0; j < N; j++){ const y = Math.round(R.Y(-1 + j * TM.pas(N))) + .5; ctx.beginPath(); ctx.moveTo(R.X(0), y); ctx.lineTo(R.X(10), y); ctx.stroke(); } }
+    const s = i => Math.sin(2 * Math.PI * 200 * i / fe), sq = i => TM.quantifier(s(i), N);
+    trace(ctx, n, i => R.X(i / fe * 1000), i => R.Y(s(i)), COL.pale, 1.4);
+    ctx.strokeStyle = COL.blue; ctx.lineWidth = 1.8; ctx.beginPath();
+    for (let i = 0; i < n; i++){ const x0 = R.X(i / fe * 1000), x1 = R.X((i + 1) / fe * 1000), y = R.Y(sq(i)); i ? ctx.lineTo(x0, y) : ctx.moveTo(x0, y); ctx.lineTo(x1, y); }
+    ctx.stroke();
+    const emax = 1 / (N - 1), ey = Math.max(emax, 0.02) * 1.15;
+    const R2 = repere(ctx, {x: 40, y: 12 + h1 + 26, w: W - 62, h: h2}, [0, 10], [-ey, ey], {yt: [0], yf: () => '0', xt: [0, 2, 4, 6, 8, 10], xf: v => v + ' ms', xl: 'temps', yl: 'erreur'});
+    trace(ctx, n, i => R2.X(i / fe * 1000), i => R2.Y(s(i) - sq(i)), COL.car, 1.3);
+    $('#a6ro').innerHTML = 'Q = <b>' + Q + ' bit' + (Q > 1 ? 's' : '') + '</b> → 2<sup>' + Q + '</sup> = <b>' + fr(N) + ' niveaux</b><br>'
+      + 'Pas entre deux niveaux = 2 / (' + fr(N) + ' − 1) = ' + fr(TM.pas(N), N > 1000 ? 6 : 3) + ' · erreur max = pas / 2 = <b class="' + (Q <= 4 ? 'hl' : 'good') + '">' + fr(emax, N > 1000 ? 6 : 3) + '</b><br>'
+      + 'Rapport signal / bruit ≈ 6 dB × ' + Q + ' = ' + 6 * Q + ' dB (cours p. 74)';
+    $('#a6pQ').textContent = 'Sur ' + Q + ' bit' + (Q > 1 ? 's' : '');
+  }
+  function debit(){
+    const Q = q.v, P = voix ? voix.canaux : 1, fe = voix ? voix.fe : 22050, T = voix ? voix.duree : 0;
+    const row = (a, b, cls) => '<tr' + (cls ? ' class="' + cls + '"' : '') + '><td>' + a + '</td><td class="r">' + b + '</td></tr>';
+    if (!voix){ $('#a6deb').innerHTML = row('Chargement de la voix…', ''); return; }
+    const deb = TM.debitAudio(fe, Q, P), L = TM.tailleAudioBits(fe, Q, P, T), L16 = TM.tailleAudioBits(fe, 16, P, T);
+    $('#a6deb').innerHTML = row('Fréquence d’échantillonnage Fe', fr(fe) + ' Hz') + row('Nombre de bits Q (curseur)', Q + ' bits') + row('Canaux P', P + (P === 1 ? ' (mono)' : ' (stéréo)'))
+      + row('Durée T = ' + fr(voix.n) + ' échantillons / Fe', fr(T, 2) + ' s')
+      + row('<b>Débit = Fe × Q × P</b>', '<b>' + fr(deb) + ' bit/s</b>', 'cur')
+      + row('Taille L = Fe · Q · P · T', fr(Math.round(L)) + ' bits = ' + fr(Math.round(L / 8)) + ' octets')
+      + row('Le vrai fichier (Q = ' + voix.bits + ' bits) : son + en-tête', fr(Math.round(L16 / 8)) + ' + ' + voix.entete + ' = ' + fr(Math.round(L16 / 8) + voix.entete) + ' octets')
+      + row('Taille du fichier voix.wav sur le disque', fr(voix.octets) + ' octets');
+    window.__a6 = {debit: deb, bits: L, fichier: voix.octets, son: L16 / 8, entete: voix.entete, niveaux: TM.niveaux(Q)};
+  }
+  const charger = () => chargerWav('voix.wav').then(v => { voix = v; debit(); return v; });
+  $('#a6pO').addEventListener('click', e => charger().then(v => jouer(e.target, v.echantillons, v.fe, 0.9)));
+  $('#a6pQ').addEventListener('click', e => charger().then(v => {
+    const Q = q.v, N = TM.niveaux(Q);
+    if (!voixQ || qVoix !== Q){ voixQ = new Float32Array(v.n); for (let i = 0; i < v.n; i++) voixQ[i] = TM.quantifier(v.echantillons[i], N); qVoix = Q; }
+    jouer(e.target, voixQ, v.fe, 0.5);
+  }));
+  redessins.push(dessiner);
+  dessiner(); debit();
+  quandVisible(cv, () => charger().catch(e => console.error('Atelier 6', e)));
+}
+
+/* ═════════ ATELIER 7 : vidéo ═════════ */
+function atelier7(){
+  const vid = $('#a7vid'), cv = $('#a7cv'), cx = cv.getContext('2d');
+  let pret = null, demande = 0;
+  function charger(){
+    if (!pret){
+      pret = new Promise((ok, ko) => {
+        vid.addEventListener('loadedmetadata', () => { props(); ok(); }, {once: true});
+        vid.addEventListener('error', () => ko(new Error('vidéo illisible')), {once: true});
+      });
+      vid.preload = 'metadata'; vid.src = VIDEO.fichier;
+    }
+    return pret;
+  }
+  const t = curseur('a7t', null, v => extraire(v));
+  $('#a7prev').addEventListener('click', () => { t.set(Math.max(0, t.v - 1)); extraire(t.v); });
+  $('#a7next').addEventListener('click', () => { t.set(Math.min(VIDEO.images - 1, t.v + 1)); extraire(t.v); });
+  async function extraire(i){
+    const id = ++demande;
+    await charger();
+    if (id !== demande) return;
+    if (!vid.paused) vid.pause();
+    const temps = Math.min(vid.duration - 0.005, (i + 0.5) / VIDEO.fps);
+    await new Promise(ok => { vid.addEventListener('seeked', ok, {once: true}); vid.currentTime = temps; });
+    if (id !== demande) return;
+    cx.drawImage(vid, 0, 0, cv.width, cv.height);
+    $('#a7lab').textContent = 'image n° ' + i + ' · t = ' + fr(i / VIDEO.fps, 3) + ' s';
+    window.__a7 = {frame: i, temps: vid.currentTime};
+  }
+  function props(){
+    const w = vid.videoWidth || VIDEO.largeur, h = vid.videoHeight || VIDEO.hauteur, du = isFinite(vid.duration) ? vid.duration : VIDEO.images / VIDEO.fps;
+    const row = (a, b, cls) => '<tr' + (cls ? ' class="' + cls + '"' : '') + '><td>' + a + '</td><td class="r">' + b + '</td></tr>';
+    $('#a7props').innerHTML = row('Résolution (lue par le navigateur)', w + ' × ' + h + ' pixels') + row('Cadence', VIDEO.fps + ' images par seconde')
+      + row('Durée (lue par le navigateur)', fr(du, 2) + ' s') + row('Nombre d’images = durée × cadence', fr(VIDEO.images)) + row('Taille du fichier MP4', fr(VIDEO.octets) + ' octets');
+    const dureeImg = VIDEO.images / VIDEO.fps, ti = TM.tailleImage(w, h, 3), deb = TM.debitVideo(w, h, VIDEO.fps), vol = TM.volumeBrut(w, h, VIDEO.fps, dureeImg), rap = vol / VIDEO.octets;
+    $('#a7calc').innerHTML = row('Taille d’une image = ' + w + ' × ' + h + ' × 3 octets', fr(ti) + ' octets ≈ ' + fr(ti / 1e6, 1) + ' Mo')
+      + row('<b>Débit brut = taille d’une image × ' + VIDEO.fps + '</b>', '<b>' + fr(deb) + ' octets/s ≈ ' + fr(deb / 1e6, 1) + ' Mo/s</b>', 'cur')
+      + row('Volume brut = débit × ' + fr(dureeImg, 3) + ' s', fr(vol) + ' octets ≈ ' + fr(vol / 1e9, 2) + ' Go')
+      + row('Fichier MP4 (compressé)', fr(VIDEO.octets) + ' octets ≈ ' + fr(VIDEO.octets / 1e6, 1) + ' Mo')
+      + row('<b>Rapport = volume brut ÷ MP4</b>', '<b>≈ ' + fr(rap) + '</b>', 'cur');
+    $('#a7bars').innerHTML = '<div class="bar-row"><span>Vidéo brute</span><div class="b" style="width:100%"></div><span class="v">' + fr(vol / 1e6) + ' Mo</span></div>'
+      + '<div class="bar-row"><span>Fichier MP4</span><div class="b mp4" style="width:' + (100 / rap).toFixed(3) + '%"></div><span class="v">' + fr(VIDEO.octets / 1e6, 1) + ' Mo</span></div>';
+    window.__a7p = {w, h, duree: du, debit: deb, volume: vol, rapport: rap};
+  }
+  props();
+  vid.addEventListener('play', () => marquerAct('a7'));
+  quandVisible(vid, () => charger().then(() => extraire(t.v)).catch(e => console.error('Atelier 7', e)));
+}
+
+/* ═════════ Complète le code : vérifier, indices, sauvegarde ═════════ */
+const cells = [...document.querySelectorAll('.cell[data-cell]')];
+function specTrou(inp){ return {ok: inp.dataset.ok ? inp.dataset.ok.split('|') : null, num: inp.dataset.num != null ? +inp.dataset.num : null, tol: +(inp.dataset.tol || 0)}; }
+function etatCell(cell){
+  const blanks = [...cell.querySelectorAll('input.blank')];
+  const res = blanks.map(b => TM.trouJuste(b.value, specTrou(b)));
+  return {blanks, res, justes: res.filter(r => r === true).length, remplis: res.filter(r => r !== null).length};
+}
+cells.forEach(cell => {
+  const a = cell.dataset.cell, blanks = [...cell.querySelectorAll('input.blank')], msg = cell.querySelector('.cell-msg');
+  const hints = cell.querySelector('ol.hints'), items = [...hints.children], bIndice = cell.querySelector('[data-indice]');
+  blanks.forEach((b, i) => {
+    b.value = store.get('blk_' + a + '_' + i) || '';
+    b.addEventListener('input', () => { store.set('blk_' + a + '_' + i, b.value); b.classList.remove('ok', 'ko'); majProgression(); });
+    b.addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); verifier(); } });
+  });
+  function montrer(){
+    const s = etatCell(cell);
+    s.blanks.forEach((b, i) => { b.classList.toggle('ok', s.res[i] === true); b.classList.toggle('ko', s.res[i] === false); });
+    const n = blanks.length;
+    msg.className = 'cell-msg ' + (s.justes === n ? 'ok' : 'ko');
+    msg.textContent = s.justes === n ? 'Bravo, ' + n + ' / ' + n + ' juste !' : s.justes + ' / ' + n + ' juste. Corrige la case rouge. Tu peux demander un indice.';
+  }
+  function verifier(){
+    const s = etatCell(cell);
+    if (s.remplis < blanks.length){ msg.className = 'cell-msg warn'; msg.textContent = 'Remplis les trous d’abord.'; const v = blanks.find(b => !b.value.trim()); if (v) v.focus(); return; }
+    store.set('verif_' + a, '1'); montrer(); majProgression();
+  }
+  cell.querySelector('[data-verif]').addEventListener('click', verifier);
+  function majIndices(){
+    const k = +(store.get('ind_' + a) || 0);
+    items.forEach((li, i) => li.hidden = i >= k);
+    hints.hidden = k === 0;
+    bIndice.textContent = k >= items.length ? 'Plus d’indice' : 'Indice (' + (k + 1) + ' / ' + items.length + ')';
+    bIndice.disabled = k >= items.length;
+  }
+  bIndice.addEventListener('click', () => { const k = +(store.get('ind_' + a) || 0); if (k < items.length){ store.set('ind_' + a, String(k + 1)); majIndices(); } });
+  majIndices();
+  if (store.get('verif_' + a) === '1' && etatCell(cell).remplis === blanks.length) montrer();
+});
+
+/* ═════════ QCM : premier clic enregistré et verrouillé ═════════ */
+const qcms = [...document.querySelectorAll('.qcm[data-qcm]')];
+qcms.forEach(q => {
+  const id = q.dataset.qcm, opts = [...q.querySelectorAll('.opts button')], fb = q.querySelector('.qfb');
+  opts.forEach((b, i) => { const l = document.createElement('span'); l.className = 'l'; l.textContent = 'ABC'[i] + '.'; b.prepend(l); b.addEventListener('click', () => choisir(i, true)); });
+  function choisir(i, clic){
+    if (q.classList.contains('locked')) return;
+    if (clic) store.set('qcm_' + id, String(i));
+    q.classList.add('locked');
+    opts.forEach((b, j) => { b.disabled = true; b.classList.toggle('chosen', j === i); if (b.hasAttribute('data-ok')) b.classList.add('right'); });
+    const juste = opts[i].hasAttribute('data-ok');
+    opts[i].classList.add(juste ? 'ok' : 'ko');
+    fb.className = 'qfb ' + (juste ? 'ok' : 'ko');
+    fb.innerHTML = (juste ? '<b>Juste !</b> ' : '<b>Pas tout à fait :</b> ') + q.dataset.explain;
+    if (clic) majProgression();
+  }
+  const s = store.get('qcm_' + id);
+  if (s !== null && opts[+s]) choisir(+s, false);
+});
+function qcmEtat(q){
+  const s = store.get('qcm_' + q.dataset.qcm), opts = [...q.querySelectorAll('.opts button')];
+  if (s === null || !opts[+s]) return null;
+  const b = opts[+s], txt = [...b.childNodes].filter(n => !(n.nodeType === 1 && n.classList.contains('l'))).map(n => n.textContent).join('').trim();
+  return {texte: txt, juste: b.hasAttribute('data-ok')};
+}
+
+/* ═════════ Identité ═════════ */
+function identite(){
+  try{ const id = JSON.parse(store.get('identite') || 'null'); return id && id.nom && id.prenom && id.groupe ? id : null; }catch(e){ return null; }
+}
+function prenomPropre(p){ return p.trim().replace(/\s+/g, ' ').replace(/(^|[\s-])(\p{L})/gu, (m, a, b) => a + b.toUpperCase()); }
+function afficherIdentite(){
+  const id = identite();
+  $('#whoName').textContent = id ? id.prenom + ' ' + id.nom.toUpperCase() + ' · ' + id.groupe : 'non identifié';
+  $('#identLine').textContent = id ? 'Envoi au nom de : ' + id.prenom + ' ' + id.nom.toUpperCase() + ', groupe ' + id.groupe + '.' : 'Identifie-toi avant d’envoyer.';
+}
+const gate = $('#gate');
+function ouvrirGate(){
+  const id = identite() || {};
+  $('#gNom').value = id.nom || ''; $('#gPrenom').value = id.prenom || ''; $('#gGroupe').value = id.groupe || '';
+  $('#gateCancel').hidden = !identite(); $('#gateErr').textContent = '';
+  gate.classList.add('show'); document.body.style.overflow = 'hidden';
+  setTimeout(() => $('#gNom').focus(), 30);
+}
+function fermerGate(){ gate.classList.remove('show'); document.body.style.overflow = ''; }
+$('#gateForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const champsId = [['#gNom', 'Nom'], ['#gPrenom', 'Prénom'], ['#gGroupe', 'Groupe']], manquants = [];
+  champsId.forEach(([sel, nom]) => { const el = $(sel), vide = !el.value.trim(); el.setAttribute('aria-invalid', vide); if (vide) manquants.push(nom); });
+  if (manquants.length){ $('#gateErr').textContent = 'À compléter : ' + manquants.join(', ') + '.'; $(champsId.find(c => !$(c[0]).value.trim())[0]).focus(); return; }
+  store.set('identite', JSON.stringify({
+    nom: $('#gNom').value.trim().replace(/\s+/g, ' ').toUpperCase(),
+    prenom: prenomPropre($('#gPrenom').value),
+    groupe: $('#gGroupe').value.trim().replace(/\s+/g, ' ')
+  }));
+  afficherIdentite(); fermerGate();
+});
+$('#gateCancel').addEventListener('click', fermerGate);
+gate.addEventListener('keydown', e => { if (e.key === 'Escape' && identite()) fermerGate(); });
+document.querySelectorAll('[data-action="identite"]').forEach(b => b.addEventListener('click', ouvrirGate));
+afficherIdentite();
+if (!identite()) ouvrirGate();
+
+/* ═════════ Phrases : sauvegarde automatique ═════════ */
+const answers = [...document.querySelectorAll('textarea.answer')];
+answers.forEach(t => {
+  t.value = store.get('rep_' + t.dataset.q) || '';
+  let timer = null;
+  const note = document.createElement('div'); note.className = 'saved'; note.setAttribute('aria-live', 'polite');
+  t.after(note);
+  t.addEventListener('input', () => {
+    store.set('rep_' + t.dataset.q, t.value);
+    clearTimeout(timer); note.textContent = 'Enregistré dans ce navigateur';
+    timer = setTimeout(() => { note.textContent = ''; }, 1600);
+    majProgression();
+  });
+});
+
+/* ═════════ Score et progression ═════════ */
+const NB_TROUS = document.querySelectorAll('input.blank').length, TOTAL = NB_TROUS + qcms.length;
+function score(){
+  let trous = 0, remplis = 0, qOk = 0, qRep = 0;
+  cells.forEach(c => { const s = etatCell(c); trous += s.justes; remplis += s.remplis; });
+  qcms.forEach(q => { const e = qcmEtat(q); if (e){ qRep++; if (e.juste) qOk++; } });
+  return {trous, remplis, qOk, qRep, total: trous + qOk};
+}
+function majProgression(){
+  const nAct = ACTS.filter(actFaite).length, s = score(), nRep = answers.filter(t => t.value.trim()).length;
+  $('#pgAct').textContent = nAct + ' / 7'; $('#pgScore').textContent = s.total + ' / ' + TOTAL;
+  $('#tocScore').textContent = nAct + ' / 7'; $('#tocPts').textContent = s.total + ' / ' + TOTAL;
+  document.querySelectorAll('.toc .m[data-act]').forEach(m => { const ok = actFaite(m.dataset.act); m.classList.toggle('ok', ok); m.title = ok ? 'Expérience manipulée' : 'Expérience pas encore manipulée'; });
+  const ck = (id, done, txt) => { const el = $(id); el.classList.toggle('done', done); el.querySelector('.det').textContent = txt; };
+  ck('#ckAct', nAct === 7, nAct + ' / 7 manipulées' + (nAct < 7 ? ' : il manque ' + ACTS.filter(a => !actFaite(a)).map(a => a.slice(1)).join(', ') + '.' : '.'));
+  ck('#ckCode', s.remplis === NB_TROUS, s.remplis + ' / ' + NB_TROUS + ' remplis, ' + s.trous + ' justes.');
+  ck('#ckQcm', s.qRep === qcms.length, s.qRep + ' / ' + qcms.length + ' répondus, ' + s.qOk + ' justes.');
+  ck('#ckRep', nRep === answers.length, nRep + ' / ' + answers.length + ' écrites.');
+}
+
+/* ═════════ Réponses envoyées (une colonne par libellé) ═════════ */
+function reponses(){
+  const out = [];
+  ACTS.forEach(a => {
+    const A = a.toUpperCase(), cell = $('.cell[data-cell="' + a + '"]'), s = etatCell(cell);
+    out.push({id: a + '_code', label: A + ' · Code (x/n)', reponse: s.justes + '/' + s.blanks.length + ' — ' + s.blanks.map((b, i) => '[' + (b.value.trim() || '…') + ']' + (s.res[i] === true ? ' ✓' : s.res[i] === false ? ' ✗' : '')).join(' ')});
+    out.push({id: a + '_ind', label: A + ' · Indices utilisés', reponse: (store.get('ind_' + a) || '0') + ' / ' + cell.querySelectorAll('ol.hints li').length});
+    document.querySelectorAll('.qcm[data-qcm^="' + a + '_"]').forEach(q => { const e = qcmEtat(q); out.push({id: q.dataset.qcm, label: q.dataset.label, reponse: e ? e.texte + (e.juste ? ' ✓' : ' ✗') : ''}); });
+    const t = $('textarea[data-q="' + a + '_p"]');
+    out.push({id: t.dataset.q, label: t.dataset.label, reponse: t.value});
+  });
+  out.push({id: 'score', label: 'Score auto (/' + TOTAL + ')', reponse: String(score().total)});
+  return out;
+}
+
+/* ═════════ Export .txt (secours) ═════════ */
+function nomFichier(){
+  const id = identite(), base = id ? id.nom + '_' + id.prenom + '_' + id.groupe : 'etudiant';
+  return 'TP_Techniques_Multimedia_' + base.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w-]+/g, '_') + '.txt';
+}
+function exporter(){
+  const id = identite();
+  let txt = 'TP — Techniques multimédia (MATI 1) : compresser, numériser, mesurer\n';
+  txt += 'Étudiant : ' + (id ? id.prenom + ' ' + id.nom.toUpperCase() : '…') + '\nGroupe : ' + (id ? id.groupe : '…') + '\n';
+  txt += 'Exporté le : ' + new Date().toLocaleString('fr-FR') + '\n' + '='.repeat(60) + '\n\n';
+  reponses().forEach(r => { txt += '■ ' + r.label + '\n' + (String(r.reponse).trim() || '(pas de réponse)') + '\n\n'; });
+  txt += '='.repeat(60) + '\nActivités explorées (/7) : ' + ACTS.filter(actFaite).length + ' (' + ACTS.map(a => 'atelier ' + a.slice(1) + (actFaite(a) ? ' oui' : ' non')).join(', ') + ')\n';
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([txt], {type: 'text/plain;charset=utf-8'}));
+  a.download = nomFichier(); document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  return a.download;
+}
+document.querySelectorAll('[data-action="exporter"]').forEach(b => b.addEventListener('click', () => { const f = exporter(); notifier('info', 'Fichier téléchargé : ' + f + '.'); }));
+
+/* ═════════ Envoi vers Google Sheets ═════════ */
+function payload(){
+  const id = identite() || {}, detail = {};
+  ACTS.forEach(a => detail[a] = actFaite(a));
+  return {
+    tp: 'TP_Techniques_Multimedia_MATI1', version: 1,
+    nom: id.nom || '', prenom: id.prenom || '', groupe: id.groupe || '',
+    envoyeLe: new Date().toISOString(),
+    questions: reponses(),
+    activites: {explorees: ACTS.filter(actFaite).length, total: ACTS.length, detail}
+  };
+}
+const noticeEl = $('#notice');
+let noticeTimer = null;
+function notifier(cls, msg){
+  noticeEl.className = 'show ' + cls; $('#noticeTxt').textContent = msg;
+  clearTimeout(noticeTimer);
+  if (cls === 'ok' || cls === 'info') noticeTimer = setTimeout(() => noticeEl.className = '', 9000);
+}
+$('#noticeClose').addEventListener('click', () => { noticeEl.className = ''; });
+function etatEnvoi(cls, court, long){
+  const h = $('#sendHeadState'); h.className = cls; h.textContent = court;
+  const b = $('#sendBox'); b.className = cls; b.textContent = long;
+  if (long) notifier(cls, long);
+}
+function afficherDernierEnvoi(){
+  try{
+    const d = JSON.parse(store.get('dernier_envoi') || 'null');
+    if (d){ const t = new Date(d.t);
+      $('#sendHeadState').className = 'ok'; $('#sendHeadState').textContent = 'Envoyé à ' + hhmm(t);
+      $('#sendBox').className = 'ok';
+      $('#sendBox').textContent = 'Dernier envoi réussi : le ' + t.toLocaleDateString('fr-FR') + ' à ' + hhmm(t) + (d.n ? ' (envoi n° ' + d.n + ')' : '') + '. Tu peux renvoyer : la nouvelle version remplace l’ancienne.';
+    }
+  }catch(e){}
+}
+let envoiEnCours = false;
+async function envoyer(){
+  if (envoiEnCours) return;
+  if (!identite()){ ouvrirGate(); return; }
+  if (!URL_COLLECTE){
+    const f = exporter();
+    etatEnvoi('fallback', 'Fichier .txt téléchargé', 'L’envoi automatique n’est pas activé sur cette page. Tes réponses sont dans le fichier « ' + f + ' » : remets-le à l’enseignant.');
+    return;
+  }
+  envoiEnCours = true;
+  const boutons = document.querySelectorAll('[data-action="envoyer"]');
+  boutons.forEach(b => { b.disabled = true; b.dataset.txt = b.textContent; b.textContent = 'Envoi en cours…'; });
+  $('#sendHeadState').className = ''; $('#sendHeadState').textContent = 'Envoi…';
+  const ctrl = new AbortController(), delai = setTimeout(() => ctrl.abort(), 25000);
+  try {
+    const r = await fetch(URL_COLLECTE, {method: 'POST', body: JSON.stringify(payload()), signal: ctrl.signal});
+    let j = null;
+    try { j = await r.json(); } catch(e){ throw new Error('réponse inattendue du serveur'); }
+    if (!r.ok || !j || !j.ok) throw new Error((j && j.error) || ('erreur HTTP ' + r.status));
+    const t = new Date();
+    store.set('dernier_envoi', JSON.stringify({t: t.toISOString(), n: j.envois || null}));
+    etatEnvoi('ok', 'Envoyé à ' + hhmm(t), 'Réponses envoyées à ' + hhmm(t) + (j.envois ? ' (envoi n° ' + j.envois + ')' : '') + '. Tu peux renvoyer : la nouvelle version remplace l’ancienne.');
+  } catch (e) {
+    const raison = e.name === 'AbortError' ? 'le serveur ne répond pas' : (e instanceof TypeError ? 'serveur injoignable' : e.message);
+    const f = exporter();
+    etatEnvoi('err', 'Échec de l’envoi', 'L’envoi a échoué (' + raison + '). Tes réponses sont dans le fichier « ' + f + ' » : réessaie dans un instant, ou remets ce fichier à l’enseignant.');
+  } finally {
+    clearTimeout(delai);
+    boutons.forEach(b => { b.disabled = false; b.textContent = b.dataset.txt; });
+    envoiEnCours = false;
+  }
+}
+document.querySelectorAll('[data-action="envoyer"]').forEach(b => b.addEventListener('click', envoyer));
+afficherDernierEnvoi();
+
+/* ═════════ Sommaire : partie visible + partie prévue par le chrono ═════════ */
+const toc = $('#toc');
+const tocLinks = [...toc.querySelectorAll('.toc-body a')];
+$('#tocToggle').addEventListener('click', () => { const open = toc.classList.toggle('open'); $('#tocToggle').setAttribute('aria-expanded', open); });
+tocLinks.forEach(a => a.addEventListener('click', () => { toc.classList.remove('open'); $('#tocToggle').setAttribute('aria-expanded', false); }));
+const parts = tocLinks.map(a => document.getElementById(a.hash.slice(1))).filter(Boolean);
+function majPartieVisible(){
+  const y = window.scrollY + window.innerHeight * 0.3;
+  let cur = parts[0];
+  parts.forEach(h => { if (h.getBoundingClientRect().top + window.scrollY <= y) cur = h; });
+  tocLinks.forEach(a => a.setAttribute('aria-current', a.hash === '#' + cur.id));
+  const lien = tocLinks.find(a => a.hash === '#' + cur.id);
+  $('#tocCur').textContent = lien ? lien.dataset.short : '';
+}
+let rafScroll = 0;
+window.addEventListener('scroll', () => { cancelAnimationFrame(rafScroll); rafScroll = requestAnimationFrame(majPartieVisible); }, {passive: true});
+majPartieVisible();
+
+/* ═════════ Chrono 45 min ═════════ */
+let fin = null, tick = null;
+const chronoEl = $('#chrono'), chronoBtn = $('#chronoBtn');
+function majChrono(){
+  const r = Math.max(0, Math.round((fin - Date.now()) / 1000));
+  chronoEl.textContent = String(Math.floor(r / 60)).padStart(2, '0') + ':' + String(r % 60).padStart(2, '0');
+  chronoEl.style.color = r < 300 ? 'var(--err)' : '';
+  const ecoule = 45 - r / 60;
+  tocLinks.forEach(a => { const d = a.dataset.debut, f = a.dataset.fin; a.classList.toggle('now', d !== undefined && d !== '' && ecoule >= +d && ecoule < +f); });
+  if (!r) arreterChrono(true);
+}
+function arreterChrono(garder){
+  clearInterval(tick); tick = null; fin = null; store.del('chrono_fin');
+  chronoBtn.innerHTML = '<span class="tri"></span>Démarrer';
+  tocLinks.forEach(a => a.classList.remove('now'));
+  if (!garder){ chronoEl.textContent = '45:00'; chronoEl.style.color = ''; }
+}
+function lancerChrono(t){ fin = t; store.set('chrono_fin', String(t)); chronoBtn.textContent = 'Arrêter'; majChrono(); tick = setInterval(majChrono, 1000); }
+chronoBtn.addEventListener('click', () => { if (tick) arreterChrono(false); else lancerChrono(Date.now() + 45 * 60 * 1000); });
+(function(){ const t = +store.get('chrono_fin'); if (t && t > Date.now()) lancerChrono(t); })();
+
+/* ═════════ Démarrage des ateliers ═════════ */
+[atelier1, atelier2, atelier3, atelier4, atelier5, atelier6, atelier7].forEach(f => { try { f(); } catch (e) { console.error('Atelier', f.name, e); } });
+majProgression();
+document.documentElement.dataset.pret = '1';
+</script>
+</body>
+</html>
